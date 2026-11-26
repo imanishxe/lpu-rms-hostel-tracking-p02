@@ -307,6 +307,20 @@
   min-height: 0;
 }
 
+.lpu-logo-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, padding 0.15s ease;
+}
+
+[data-theme="dark"] .lpu-logo-frame {
+  background-color: rgba(255, 255, 255, 0.96);
+  padding: 6px 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
 /* Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
   *,

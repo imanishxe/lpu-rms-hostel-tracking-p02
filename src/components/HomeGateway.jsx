@@ -10,9 +10,9 @@ import {
   Moon, 
   RotateCcw, 
   Info,
-  Building2,
   CheckCircle2
 } from 'lucide-react';
+import lpuLogo from '../assets/lpu-logo.png';
 
 export default function HomeGateway({ 
   onSelectRole, 
@@ -23,7 +23,10 @@ export default function HomeGateway({
   onResetData, 
   onOpenDesignModal,
   toastMessage,
-  initialOpenStudent = false
+  initialOpenStudent = false,
+  wardenAlertCount = 0,
+  studentAlertCount = 0,
+  technicianAlertCount = 0
 }) {
   // All 4 dropdowns start false (collapsed) by default, or opened if specified via initialOpenStudent
   const [openDropdowns, setOpenDropdowns] = useState({
@@ -104,19 +107,25 @@ export default function HomeGateway({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto my-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* 1. Top Brand Card (rounded-[20px] p-5 sm:p-6 mb-6, w-12 h-12 rounded-2xl, gap-3.5) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#F48120] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-            <Building2 className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-[0.08em] text-[#F48120] font-mono block truncate">
-              Lovely Professional University
+        {/* 1. Top Brand Card (rounded-[20px] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="lpu-logo-frame">
+              <img
+                src={lpuLogo}
+                alt="Lovely Professional University"
+                className="h-11 sm:h-12 w-auto object-contain"
+              />
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full pill-accent border border-[#F48120]/25 flex-shrink-0">
+              P02 · RMS
             </span>
-            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight theme-text-primary leading-tight mt-0.5">
+          </div>
+          <div className="pt-3.5 border-t border-[var(--border-card)]">
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight theme-text-primary leading-tight">
               RMS Portal
             </h1>
-            <p className="text-xs theme-text-secondary mt-1 leading-normal truncate">
+            <p className="text-xs theme-text-secondary mt-1 leading-normal">
               Hostel Maintenance Tracking &amp; Communication
             </p>
           </div>
@@ -213,9 +222,26 @@ export default function HomeGateway({
                     <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-accent-soft)] flex items-center justify-center flex-shrink-0 text-[#F48120] transition-transform duration-200 group-hover:scale-105">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-sm sm:text-[15px] font-semibold theme-text-primary leading-tight truncate">
-                      {role.title}
-                    </h3>
+                    <div className="min-w-0 flex items-center gap-2">
+                      <h3 className="text-sm sm:text-[15px] font-semibold theme-text-primary leading-tight truncate">
+                        {role.title}
+                      </h3>
+                      {role.id === 'warden' && wardenAlertCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                          {wardenAlertCount} Alert{wardenAlertCount > 1 ? 's' : ''}
+                        </span>
+                      )}
+                      {role.id === 'technician' && technicianAlertCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                          {technicianAlertCount} Alert{technicianAlertCount > 1 ? 's' : ''}
+                        </span>
+                      )}
+                      {role.id === 'student' && studentAlertCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#F48120] text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                          {studentAlertCount} Update{studentAlertCount > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Right: Dropdown Arrow Button ▾ + Enter Button (gap-2, items-center) */}

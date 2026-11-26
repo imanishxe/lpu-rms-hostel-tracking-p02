@@ -1,16 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, 
   ChevronDown, 
   Sun, 
   Moon, 
   CheckCircle2, 
-  MapPin
+  MapPin,
+  BellRing,
+  X
 } from 'lucide-react';
 
 export default function TechnicianDashboard({ 
   complaints, 
   onTechnicianUpdate,
+  technicianNotifications = [],
+  onDismissNotification,
+  onMarkNotificationsRead,
+  onClearReadNotifications,
+  onClearNotifications,
   theme,
   setTheme,
   onBackToHome,
@@ -21,6 +28,26 @@ export default function TechnicianDashboard({
   const [selectedReason, setSelectedReason] = useState('Spare Part Needed from Central Store');
   const [selectedEta, setSelectedEta] = useState('Tomorrow by 5:00 PM');
   const [toastNotice, setToastNotice] = useState('');
+
+  useEffect(() => {
+    if (technicianNotifications.length > 0) {
+      const latest = technicianNotifications[0];
+      setToastNotice(`🔔 ${latest.reason}`);
+      const timer = setTimeout(() => setToastNotice(''), 5000);
+      if (onMarkNotificationsRead) {
+        onMarkNotificationsRead();
+      }
+      return () => clearTimeout(timer);
+    }
+  }, [technicianNotifications.length]);
+
+  useEffect(() => {
+    return () => {
+      if (onClearReadNotifications) {
+        onClearReadNotifications();
+      }
+    };
+  }, []);
 
   const delayReasons = [
     "Spare Part Needed from Central Store",
@@ -36,13 +63,22 @@ export default function TechnicianDashboard({
     "Pending Store Delivery"
   ];
 
-  const handleStartWork = (id) => {
+  const handleStartWork = (id, isReinspection = false) => {
+    const scheduledSlot = 'Today, 4:00 PM – 6:00 PM';
     onTechnicianUpdate(id, {
       type: 'START_INSPECTION',
-      stage: 'In Progress',
-      note: 'Technician Amit Kumar arrived at room for physical inspection.'
+      isReinspection,
+      scheduledFor: scheduledSlot,
+      stage: isReinspection ? 'Re-Inspection Scheduled' : 'In Progress',
+      note: isReinspection
+        ? `Service Manager scheduled re-inspection for ${scheduledSlot} and is visiting the room.`
+        : 'Technician arrived at room for physical inspection.'
     });
-    showSuccess("Inspection started! Status set to In Progress.");
+    showSuccess(
+      isReinspection
+        ? `Re-inspection scheduled (${scheduledSlot})! Warden & Student notified.`
+        : "Inspection started! Status set to In Progress."
+    );
   };
 
   const handleApplyDelay = (id) => {
@@ -59,11 +95,13 @@ export default function TechnicianDashboard({
   };
 
   const handleMarkDone = (id) => {
+    const target = complaints.find(c => c.id === id);
+    const techName = target?.assignedTechnician || 'Service Manager';
     onTechnicianUpdate(id, {
       type: 'MARK_DONE',
       stage: 'Work Done',
       delayActive: false,
-      note: 'Repair completed by Amit Kumar. Two-Way Verification Gate dispatched to student.'
+      note: `Repair completed by ${techName}. Two-Way Verification Gate dispatched to student.`
     });
     showSuccess("Marked Work Done! Student verification prompt triggered.");
   };
@@ -128,22 +166,67 @@ export default function TechnicianDashboard({
           </div>
         </div>
 
+        {/* Live Service Manager Notification Banner (shown once per visit) */}
+        {technicianNotifications.length > 0 && (
+          <div className="mb-6 rounded-[20px] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#F48120] font-bold text-xs">
+                <BellRing className="w-4 h-4 flex-shrink-0" />
+                <span>Service Queue Alerts ({technicianNotifications.length})</span>
+              </div>
+              {onClearNotifications && (
+                <button
+                  type="button"
+                  onClick={onClearNotifications}
+                  className="text-[11px] font-semibold text-[#F48120] hover:underline"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+            <div className="space-y-2">
+              {technicianNotifications.map((notif) => (
+                <div key={notif.id} className="theme-card rounded-xl p-3 text-xs flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-[#F48120] text-[11px]">ID: {notif.complaintId}</span>
+                    <p className="font-semibold theme-text-primary leading-snug">{notif.title}</p>
+                    <p className="text-[11px] theme-text-secondary">{notif.reason}</p>
+                  </div>
+                  {onDismissNotification && (
+                    <button
+                      type="button"
+                      onClick={() => onDismissNotification(notif.id)}
+                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* 3-Tab Filter Bar (p-1.5 rounded-2xl mb-6) */}
         <div className="theme-card rounded-2xl p-1.5 mb-6 flex items-center text-xs font-semibold">
-          {['All', 'Pending', 'Delayed'].map((tab) => {
-            const isActive = filter === tab;
+          {[
+            { id: 'All', count: complaints.length },
+            { id: 'Pending', count: complaints.filter(c => c.currentStageV2 !== 'Verified Resolved').length },
+            { id: 'Delayed', count: complaints.filter(c => c.delayActive).length }
+          ].map((tab) => {
+            const isActive = filter === tab.id;
             return (
               <button
-                key={tab}
+                key={tab.id}
                 type="button"
-                onClick={() => setFilter(tab)}
+                onClick={() => setFilter(tab.id)}
                 className={`flex-1 py-2 rounded-xl text-center transition-all ${
                   isActive
                     ? 'btn-lpu-gradient shadow-xs'
                     : 'theme-text-secondary hover:text-[var(--text-primary)]'
                 }`}
               >
-                {tab}
+                {tab.id} ({tab.count})
               </button>
             );
           })}
@@ -153,6 +236,10 @@ export default function TechnicianDashboard({
         <div className="space-y-5">
           {filteredList.map((req, index) => {
             const isDelayOpen = openDelayDropdown === req.id;
+            const isReopened = req.currentStageV2?.includes('Reopened') || req.studentVerificationStatus === 'Reopened';
+            const isReinspectionScheduled = req.currentStageV2 === 'Re-Inspection Scheduled' || req.reinspectionActive;
+            const isVerified = req.currentStageV2 === 'Verified Resolved';
+            const isWorkDone = req.currentStageV2 === 'Work Done';
 
             return (
               <div
@@ -176,11 +263,52 @@ export default function TechnicianDashboard({
                   <h3 className="text-[16px] sm:text-[17px] font-bold theme-text-primary leading-snug tracking-tight mb-1.5">
                     {req.title}
                   </h3>
-                  <div className="flex items-center gap-2 text-xs mb-3">
+                  <div className="flex items-center flex-wrap gap-2 text-xs mb-3">
                     <span className="theme-text-secondary">Current Stage:</span>
-                    <strong className="theme-text-primary font-semibold">{req.currentStageV2}</strong>
+                    <strong className={`font-semibold ${
+                      isVerified
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : isReopened
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'theme-text-primary'
+                    }`}>
+                      {req.currentStageV2}
+                    </strong>
+                    {req.isEscalatedToWarden && (
+                      <span className="badge-alert px-2 py-0.5 rounded-full text-[10px] font-bold">
+                        Escalated to Warden
+                      </span>
+                    )}
                   </div>
                 </div>
+
+                {/* Reopened / Still Not Resolved Alert */}
+                {isReopened && (
+                  <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
+                    ✕ Student Reported Still Not Resolved: "{req.studentFeedback || 'Issue persists after repair.'}"
+                  </div>
+                )}
+
+                {/* Re-Inspection Scheduled Banner */}
+                {isReinspectionScheduled && (
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
+                    📅 Re-Inspection Scheduled: {req.reinspectionScheduledFor || 'Today, 4:00 PM – 6:00 PM'} (Warden &amp; Student Notified)
+                  </div>
+                )}
+
+                {/* Warden Nudge / Directive Sync */}
+                {req.wardenNudgedAt && (
+                  <div className="p-3 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-[11px] font-semibold text-[#F48120] my-3">
+                    🔔 Warden Priority Nudge received ({req.wardenNudgedAt})
+                  </div>
+                )}
+
+                {req.wardenNote && (
+                  <div className="p-3.5 rounded-xl theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
+                    <span className="font-bold text-[#F48120] block mb-0.5">Warden Directive:</span>
+                    <span className="theme-text-primary">{req.wardenNote}</span>
+                  </div>
+                )}
 
                 {/* Delay Notice if active (p-3.5 rounded-xl my-3) */}
                 {req.delayActive && (
@@ -189,39 +317,72 @@ export default function TechnicianDashboard({
                   </div>
                 )}
 
-                {/* Action Row: mt-4 pt-3.5 border-t flex items-center justify-between gap-2.5 with py-2.5 px-4 rounded-xl */}
-                <div className="mt-4 pt-3.5 border-t border-[var(--border-card)] grid grid-cols-2 gap-3 text-xs font-semibold">
-                  
-                  {/* Primary Action Button */}
-                  {req.currentStageV2 === 'Assigned' ? (
+                {/* Action Row: mt-4 pt-3.5 border-t */}
+                {isVerified ? (
+                  <div className="mt-4 pt-3.5 border-t border-[var(--border-card)] flex items-center justify-between gap-2 text-xs">
+                    <span className="badge-resolved px-3 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 min-w-0 truncate">
+                      <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate">
+                        ✓ Verified Resolved{req.studentFeedback ? ` · "${req.studentFeedback}"` : ''}
+                      </span>
+                    </span>
+                    {req.studentRating && (
+                      <span className="font-mono font-bold text-amber-500 flex-shrink-0">
+                        ★ {req.studentRating}/5
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-4 pt-3.5 border-t border-[var(--border-card)] grid grid-cols-2 gap-3 text-xs font-semibold">
+                    
+                    {/* Primary Action Button */}
+                    {req.currentStageV2 === 'Assigned' || isReopened ? (
+                      <button
+                        type="button"
+                        onClick={() => handleStartWork(req.id, isReopened)}
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                      >
+                        {isReopened ? 'Start Re-Inspection' : 'Start Work'}
+                      </button>
+                    ) : isReinspectionScheduled ? (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkDone(req.id)}
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                      >
+                        Complete Re-Inspection
+                      </button>
+                    ) : isWorkDone ? (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkDone(req.id)}
+                        className="py-2.5 px-4 rounded-xl pill-accent border border-[#F48120]/30 text-[#F48120] text-center flex items-center justify-center gap-1.5"
+                        title="Waiting for student confirmation in Room 207"
+                      >
+                        Awaiting Student Verify
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkDone(req.id)}
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                      >
+                        Mark Work Done
+                      </button>
+                    )}
+
+                    {/* Secondary Outline Button */}
                     <button
                       type="button"
-                      onClick={() => handleStartWork(req.id)}
-                      className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                      onClick={() => setOpenDelayDropdown(isDelayOpen ? null : req.id)}
+                      className="btn-outline-neutral py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5"
                     >
-                      Start Work
+                      <span>Log Delay</span>
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDelayOpen ? 'rotate-180' : ''}`} />
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleMarkDone(req.id)}
-                      className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
-                    >
-                      Mark Work Done
-                    </button>
-                  )}
 
-                  {/* Secondary Outline Button */}
-                  <button
-                    type="button"
-                    onClick={() => setOpenDelayDropdown(isDelayOpen ? null : req.id)}
-                    className="btn-outline-neutral py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5"
-                  >
-                    <span>Log Delay</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDelayOpen ? 'rotate-180' : ''}`} />
-                  </button>
-
-                </div>
+                  </div>
+                )}
 
                 {/* Inline Delay Drawer (Smooth CSS Grid Accordion) */}
                 <div className="accordion-panel" data-open={isDelayOpen}>

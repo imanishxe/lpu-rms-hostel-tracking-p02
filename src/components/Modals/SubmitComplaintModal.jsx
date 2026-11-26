@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Send, Building2 } from 'lucide-react';
+import { X, Send } from 'lucide-react';
+import lpuLogo from '../../assets/lpu-logo.png';
 
 export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplaint }) {
   const [requestType, setRequestType] = useState('Assistance');
@@ -45,16 +46,20 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
       <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
         
         {/* Real LPU RMS Top Header Bar */}
-        <div className="p-5 sm:p-6 border-b theme-border flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl pill-accent flex items-center justify-center text-[#F48120] font-bold">
-              <Building2 className="w-5 h-5" />
+        <div className="p-5 sm:p-6 border-b theme-border flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="lpu-logo-frame flex-shrink-0">
+              <img
+                src={lpuLogo}
+                alt="Lovely Professional University"
+                className="h-9 w-auto object-contain"
+              />
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold theme-text-primary">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold theme-text-primary truncate">
                 RMS - Maintenance Request
               </h3>
-              <p className="text-[11px] theme-text-secondary mt-0.5">
+              <p className="text-[11px] theme-text-secondary mt-0.5 truncate">
                 Log New Hostel Maintenance Request
               </p>
             </div>

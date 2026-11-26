@@ -10,6 +10,7 @@ import {
   HeartHandshake
 } from 'lucide-react';
 import { DESIGN_THINKING_ANNOTATIONS } from '../../data/initialData';
+import lpuLogo from '../../assets/lpu-logo.png';
 
 export default function DesignThinkingModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -190,10 +191,19 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="theme-subtle p-4 border-t theme-border flex items-center justify-between flex-shrink-0 text-xs">
-          <span className="theme-text-secondary font-mono text-[11px]">
-            INT335 Design Thinking · Lovely Professional University
-          </span>
+        <div className="theme-subtle p-4 border-t theme-border flex items-center justify-between gap-3 flex-shrink-0 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="lpu-logo-frame flex-shrink-0">
+              <img
+                src={lpuLogo}
+                alt="Lovely Professional University"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <span className="theme-text-secondary font-mono text-[11px] truncate">
+              INT335 Design Thinking · Project P02
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}

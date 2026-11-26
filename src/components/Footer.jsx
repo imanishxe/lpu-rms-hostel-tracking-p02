@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Info } from 'lucide-react';
+import lpuLogo from '../assets/lpu-logo.png';
 
 export default function Footer({ onOpenDesignModal }) {
   return (
@@ -29,7 +30,13 @@ export default function Footer({ onOpenDesignModal }) {
               Design Thinking Methodology &amp; Fixes Matrix
             </button>
             <span>•</span>
-            <span className="theme-text-secondary">Lovely Professional University</span>
+            <div className="lpu-logo-frame">
+              <img
+                src={lpuLogo}
+                alt="Lovely Professional University"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
           </div>
         </div>
 

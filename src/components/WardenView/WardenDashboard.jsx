@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, 
   BellRing, 
@@ -6,12 +6,19 @@ import {
   Sun, 
   Moon, 
   CheckCircle2, 
-  MapPin
+  MapPin,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 
 export default function WardenDashboard({ 
   complaints, 
   onWardenAction,
+  wardenNotifications = [],
+  onDismissNotification,
+  onMarkNotificationsRead,
+  onClearReadNotifications,
+  onClearNotifications,
   theme,
   setTheme,
   onBackToHome,
@@ -22,6 +29,33 @@ export default function WardenDashboard({
   );
   const [toastNotice, setToastNotice] = useState('');
   const [noteInputs, setNoteInputs] = useState({});
+
+  useEffect(() => {
+    if (wardenNotifications.length > 0) {
+      const latest = wardenNotifications[0];
+      const msg = latest.type === 'REOPENED'
+        ? `🚨 Urgent: Request ${latest.complaintId} marked "Still Not Resolved" by student!`
+        : latest.type === 'REINSPECTION_STARTED'
+          ? `🔧 Update: Service Manager going for re-inspection on Request ${latest.complaintId}!`
+          : latest.type === 'REINSPECTION_COMPLETED'
+            ? `✓ Update: Re-inspection done for Request ${latest.complaintId} (awaiting student verify).`
+            : `🚨 Escalation Alert: Student escalated Request ${latest.complaintId} to Warden!`;
+      setToastNotice(msg);
+      const timer = setTimeout(() => setToastNotice(''), 5000);
+      if (onMarkNotificationsRead) {
+        onMarkNotificationsRead();
+      }
+      return () => clearTimeout(timer);
+    }
+  }, [wardenNotifications.length]);
+
+  useEffect(() => {
+    return () => {
+      if (onClearReadNotifications) {
+        onClearReadNotifications();
+      }
+    };
+  }, []);
 
   const toggleDetails = (id) => {
     setExpandedDetails(prev => ({ ...prev, [id]: !prev[id] }));
@@ -55,8 +89,21 @@ export default function WardenDashboard({
   };
 
   const totalDelayed = complaints.filter(c => c.delayActive).length;
-  const totalReopened = complaints.filter(c => c.currentStageV2?.includes('Reopened') || c.studentVerificationStatus === 'Reopened').length;
+  const totalReopenedOrEscalated = complaints.filter(
+    c => c.isEscalatedToWarden || c.currentStageV2?.includes('Reopened') || c.studentVerificationStatus === 'Reopened'
+  ).length;
   const totalActive = complaints.filter(c => c.currentStageV2 !== 'Verified Resolved').length;
+
+  const wardenComplaints = [...complaints]
+    .filter(c => c.delayActive || c.isEscalatedToWarden || c.currentStageV2?.includes('Reopened') || c.isOpen || c.currentStageV2 === 'Verified Resolved')
+    .sort((a, b) => {
+      const score = (item) =>
+        (item.currentStageV2?.includes('Reopened') ? 4 : 0) +
+        (item.isEscalatedToWarden ? 3 : 0) +
+        (item.delayActive ? 2 : 0) +
+        (item.isOpen ? 1 : 0);
+      return score(b) - score(a);
+    });
 
   return (
     <div 
@@ -107,6 +154,82 @@ export default function WardenDashboard({
           </div>
         </div>
 
+        {/* Live Escalation & Still-Not-Resolved Notification Banner */}
+        {wardenNotifications.length > 0 && (
+          <div className="mb-6 rounded-[20px] border border-rose-300 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 p-4 sm:p-5 space-y-3 animate-fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-xs">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <span>Incoming Student Escalations ({wardenNotifications.length})</span>
+              </div>
+              {onClearNotifications && (
+                <button
+                  type="button"
+                  onClick={onClearNotifications}
+                  className="text-[11px] font-semibold text-rose-600 dark:text-rose-300 hover:underline"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              {wardenNotifications.map((notif) => (
+                <div
+                  key={notif.id}
+                  className="theme-card rounded-xl p-3.5 text-xs flex items-start justify-between gap-2.5"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono font-bold text-[#F48120] text-[11px]">
+                        ID: {notif.complaintId}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        notif.type === 'REOPENED'
+                          ? 'badge-alert'
+                          : notif.type === 'REINSPECTION_COMPLETED'
+                            ? 'badge-resolved'
+                            : 'pill-accent border border-[#F48120]/30'
+                      }`}>
+                        {notif.type === 'REOPENED'
+                          ? 'Still Not Resolved'
+                          : notif.type === 'REINSPECTION_STARTED'
+                            ? 'Re-Inspection Scheduled'
+                            : notif.type === 'REINSPECTION_COMPLETED'
+                              ? 'Re-Inspection Done'
+                              : 'Escalated to Warden'}
+                      </span>
+                    </div>
+                    <p className="font-semibold theme-text-primary leading-snug">
+                      {notif.title}
+                    </p>
+                    <p className="text-[11px] theme-text-secondary leading-snug">
+                      {notif.reason}{notif.remarks ? ` — "${notif.remarks}"` : ''}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedDetails(prev => ({ ...prev, [notif.complaintId]: true }))}
+                      className="text-[11px] font-semibold text-[#F48120] hover:underline pt-0.5"
+                    >
+                      Inspect Timeline &amp; Respond →
+                    </button>
+                  </div>
+                  {onDismissNotification && (
+                    <button
+                      type="button"
+                      onClick={() => onDismissNotification(notif.id)}
+                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                      title="Dismiss alert"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Top KPI Summary Strips (grid-cols-3 gap-3 sm:gap-4 mb-6, each p-3.5 sm:p-4 rounded-2xl text-center) */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6 text-center">
           <div className="p-3.5 sm:p-4 rounded-2xl theme-card border border-amber-300 dark:border-amber-900/60 shadow-2xs">
@@ -115,8 +238,8 @@ export default function WardenDashboard({
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-2xl theme-card border border-rose-300 dark:border-rose-900/60 shadow-2xs">
-            <span className="text-[10px] sm:text-[11px] text-rose-700 dark:text-rose-400 block font-semibold mb-0.5 truncate">Not Resolved</span>
-            <span className="text-lg sm:text-xl text-rose-900 dark:text-rose-300 font-mono font-bold">{totalReopened}</span>
+            <span className="text-[10px] sm:text-[11px] text-rose-700 dark:text-rose-400 block font-semibold mb-0.5 truncate">Esc. / Reopened</span>
+            <span className="text-lg sm:text-xl text-rose-900 dark:text-rose-300 font-mono font-bold">{totalReopenedOrEscalated}</span>
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-2xl theme-card shadow-2xs">
@@ -127,8 +250,10 @@ export default function WardenDashboard({
 
         {/* Exception Cards (space-y-5) */}
         <div className="space-y-5">
-          {complaints.filter(c => c.delayActive || c.isEscalatedToWarden || c.currentStageV2?.includes('Reopened') || c.isOpen).map((req, index) => {
+          {wardenComplaints.map((req, index) => {
             const isDetailsOpen = !!expandedDetails[req.id];
+            const isReopened = req.currentStageV2?.includes('Reopened') || req.studentVerificationStatus === 'Reopened';
+            const isVerified = req.currentStageV2 === 'Verified Resolved';
 
             return (
               <div
@@ -147,6 +272,26 @@ export default function WardenDashboard({
                   </span>
                 </div>
 
+                {/* Synced Status Pills */}
+                <div className="flex items-center flex-wrap gap-1.5 mb-2.5">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                    isVerified
+                      ? 'badge-resolved'
+                      : isReopened
+                        ? 'badge-alert'
+                        : req.delayActive
+                          ? 'badge-delayed'
+                          : 'pill-accent border border-[#F48120]/30'
+                  }`}>
+                    {req.currentStageV2}
+                  </span>
+                  {req.isEscalatedToWarden && (
+                    <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
+                      Escalated by Student
+                    </span>
+                  )}
+                </div>
+
                 {/* Title & Assigned (mb-3) */}
                 <div>
                   <h3 className="text-[16px] sm:text-[17px] font-bold theme-text-primary leading-snug tracking-tight mb-1.5">
@@ -157,10 +302,59 @@ export default function WardenDashboard({
                   </div>
                 </div>
 
+                {/* Reopened / Still Not Resolved Notice */}
+                {isReopened && (
+                  <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
+                    ✕ Still Not Resolved — Student Report: "{req.studentFeedback || 'Issue persists after technician visit.'}"
+                  </div>
+                )}
+
+                {/* Re-Inspection Scheduled / Completed Notice */}
+                {(req.reinspectionActive || req.currentStageV2 === 'Re-Inspection Scheduled') && (
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
+                    🔧 Service Manager going for re-inspection ({req.reinspectionScheduledFor || 'Today, 4:00 PM – 6:00 PM'}). Student notified.
+                  </div>
+                )}
+                {req.reinspectionCompletedAt && req.currentStageV2 === 'Work Done' && (
+                  <div className="p-3.5 rounded-xl badge-resolved text-xs font-semibold my-3 leading-relaxed">
+                    ✓ Re-inspection completed ({req.reinspectionCompletedAt}) — awaiting student confirmation.
+                  </div>
+                )}
+
+                {/* Escalated to Warden Notice */}
+                {req.isEscalatedToWarden && (
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs my-3 leading-relaxed">
+                    <span className="font-bold text-[#F48120] block mb-0.5">
+                      Student Escalation to Warden:
+                    </span>
+                    <span className="theme-text-primary">{req.escalationStatus}</span>
+                  </div>
+                )}
+
                 {/* Delay Notice if present */}
                 {req.delayActive && (
                   <div className="p-3.5 rounded-xl badge-delayed text-xs font-semibold my-3 leading-relaxed">
                     {req.delayReason}
+                  </div>
+                )}
+
+                {/* Attached Warden Directive */}
+                {req.wardenNote && (
+                  <div className="p-3.5 rounded-xl theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
+                    <span className="font-bold text-[#F48120] block mb-0.5">Warden Directive:</span>
+                    <span className="theme-text-primary">{req.wardenNote}</span>
+                  </div>
+                )}
+
+                {/* Synced Student Rating & Feedback */}
+                {isVerified && req.studentRating && (
+                  <div className="p-3.5 rounded-xl badge-resolved text-xs my-3 flex items-center justify-between gap-2">
+                    <span className="font-semibold truncate">
+                      ✓ Student Verified{req.studentFeedback ? `: "${req.studentFeedback}"` : ''}
+                    </span>
+                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400 flex-shrink-0">
+                      ★ {req.studentRating}/5
+                    </span>
                   </div>
                 )}
 

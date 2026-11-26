@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, 
   Plus, 
@@ -7,7 +7,9 @@ import {
   XCircle, 
   Star, 
   Sun, 
-  Moon
+  Moon,
+  BellRing,
+  X
 } from 'lucide-react';
 
 export default function StudentDashboard({ 
@@ -16,19 +18,46 @@ export default function StudentDashboard({
   theme,
   setTheme,
   onBackToHome,
-  complaints, 
+  complaints,
+  studentNotifications = [],
+  onDismissNotification,
+  onMarkNotificationsRead,
+  onClearReadNotifications,
+  onClearNotifications,
   onConfirmResolved, 
-  onReopenComplaint, 
+  onReopenComplaint,
+  onFeedbackSubmit,
+  onOpenFeedbackModal,
   onOpenEscalateModal, 
   onOpenSubmitModal,
   initialExpandedId = null
 }) {
   const [activeTab, setActiveTab] = useState('All');
+  const [toastNotice, setToastNotice] = useState('');
+
+  useEffect(() => {
+    if (studentNotifications.length > 0) {
+      const latest = studentNotifications[0];
+      setToastNotice(`🔔 ${latest.reason}`);
+      const timer = setTimeout(() => setToastNotice(''), 5000);
+      if (onMarkNotificationsRead) {
+        onMarkNotificationsRead();
+      }
+      return () => clearTimeout(timer);
+    }
+  }, [studentNotifications.length]);
+
+  useEffect(() => {
+    return () => {
+      if (onClearReadNotifications) {
+        onClearReadNotifications();
+      }
+    };
+  }, []);
   // All details start collapsed by default unless specified
   const [expandedDetails, setExpandedDetails] = useState(
     initialExpandedId ? { [initialExpandedId]: true } : {}
   );
-  const [ratedCards, setRatedCards] = useState({});
   const [cardAlerts, setCardAlerts] = useState({
     sms: true,
     touchApp: true
@@ -42,7 +71,13 @@ export default function StudentDashboard({
   };
 
   const handleRate = (id, rating) => {
-    setRatedCards(prev => ({ ...prev, [id]: rating }));
+    if (onFeedbackSubmit) {
+      onFeedbackSubmit(id, {
+        rating,
+        tags: ['Rated via v1.0'],
+        comment: `Rated ${rating}/5 stars in RMS.`
+      });
+    }
   };
 
   const filteredList = complaints.filter(c => {
@@ -59,6 +94,14 @@ export default function StudentDashboard({
       data-theme={theme}
       className="min-h-screen theme-page-bg transition-colors duration-150"
     >
+      {/* Live Student Notification Toast */}
+      {toastNotice && (
+        <div className="fixed top-4 left-1/2 z-50 bg-[#F48120] text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in max-w-[90vw]">
+          <BellRing className="w-4 h-4 flex-shrink-0" />
+          <span className="truncate">{toastNotice}</span>
+        </div>
+      )}
+
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
@@ -129,12 +172,77 @@ export default function StudentDashboard({
               className="btn-lpu-gradient text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Log</span>
+              <span>Log</span>
             </button>
 
           </div>
 
         </div>
+
+        {/* Live Re-Inspection & Resolution Notification Banner */}
+        {studentNotifications.length > 0 && (
+          <div className="mb-6 rounded-[20px] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#F48120] font-bold text-xs">
+                <BellRing className="w-4 h-4 flex-shrink-0" />
+                <span>Maintenance Updates ({studentNotifications.length})</span>
+              </div>
+              {onClearNotifications && (
+                <button
+                  type="button"
+                  onClick={onClearNotifications}
+                  className="text-[11px] font-semibold text-[#F48120] hover:underline"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              {studentNotifications.map((notif) => (
+                <div
+                  key={notif.id}
+                  className="theme-card rounded-xl p-3.5 text-xs flex items-start justify-between gap-2.5"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono font-bold text-[#F48120] text-[11px]">
+                        ID: {notif.complaintId}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        notif.type === 'REINSPECTION_COMPLETED' || notif.type === 'WORK_DONE'
+                          ? 'badge-resolved'
+                          : 'pill-accent border border-[#F48120]/30'
+                      }`}>
+                        {notif.type === 'REINSPECTION_SCHEDULED'
+                          ? 'Re-Inspection Scheduled'
+                          : notif.type === 'REINSPECTION_COMPLETED'
+                            ? 'Re-Inspection Done — Confirm'
+                            : 'Work Done — Confirm'}
+                      </span>
+                    </div>
+                    <p className="font-semibold theme-text-primary leading-snug">
+                      {notif.title}
+                    </p>
+                    <p className="text-[11px] theme-text-secondary leading-snug">
+                      {notif.reason}
+                    </p>
+                  </div>
+                  {onDismissNotification && (
+                    <button
+                      type="button"
+                      onClick={() => onDismissNotification(notif.id)}
+                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                      title="Dismiss notification"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 2. 3-Tab Segmented Filter Bar (p-1.5 rounded-2xl mb-6) */}
         <div className="theme-card rounded-2xl p-1.5 mb-6 flex items-center text-xs font-semibold">
@@ -220,9 +328,9 @@ export default function StudentDashboard({
                         >
                           RATE US
                         </button>
-                        {ratedCards[req.id] && (
+                        {req.studentRating && (
                           <p className="text-[11px] font-bold text-emerald-600 text-center mt-2">
-                            ✓ {ratedCards[req.id]}/5 Stars Submitted
+                            ✓ {req.studentRating}/5 Stars Submitted
                           </p>
                         )}
                       </div>
@@ -241,23 +349,34 @@ export default function StudentDashboard({
                       </span>
 
                       {/* Status Pill */}
-                      {req.delayActive ? (
-                        <span className="badge-delayed px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate max-w-[60%]">
-                          Delayed · Part Needed
-                        </span>
-                      ) : isVerifiedResolved ? (
-                        <span className="badge-resolved px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate max-w-[60%]">
-                          ✓ Verified Resolved
-                        </span>
-                      ) : isWorkDone ? (
-                        <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate max-w-[60%]">
-                          Action Needed: Verify Repair
-                        </span>
-                      ) : (
-                        <span className="pill-accent px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border border-[#F48120]/30 text-right truncate max-w-[60%]">
-                          {req.currentStageV2}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        {req.isEscalatedToWarden && (
+                          <span className="badge-alert px-2 py-0.5 rounded-full text-[10px] font-bold">
+                            Escalated
+                          </span>
+                        )}
+                        {req.delayActive ? (
+                          <span className="badge-delayed px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                            Delayed · Part Needed
+                          </span>
+                        ) : isVerifiedResolved ? (
+                          <span className="badge-resolved px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                            ✓ Verified Resolved
+                          </span>
+                        ) : req.currentStageV2?.includes('Reopened') ? (
+                          <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                            Reopened · Priority
+                          </span>
+                        ) : isWorkDone ? (
+                          <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                            Action Needed: Verify Repair
+                          </span>
+                        ) : (
+                          <span className="pill-accent px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border border-[#F48120]/30 text-right truncate">
+                            {req.currentStageV2}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* 2. Issue Title (mb-4): text-[16px] sm:text-[17px] font-bold leading-snug tracking-tight */}
@@ -271,26 +390,31 @@ export default function StudentDashboard({
                         {[
                           { label: 'Submitted', done: true, active: req.currentStageV2 === 'Submitted' },
                           { label: 'Assigned', done: req.currentStageV2 !== 'Submitted', active: req.currentStageV2 === 'Assigned' },
-                          { label: 'In Progress', done: req.currentStageV2 === 'In Progress' || req.delayActive || isWorkDone || isVerifiedResolved, active: (req.currentStageV2 === 'In Progress' || req.delayActive || isWorkDone) && !isVerifiedResolved },
+                          { label: 'In Progress', done: req.currentStageV2 === 'In Progress' || req.reinspectionActive || req.currentStageV2 === 'Re-Inspection Scheduled' || req.delayActive || isWorkDone || isVerifiedResolved, active: (req.currentStageV2 === 'In Progress' || req.reinspectionActive || req.currentStageV2 === 'Re-Inspection Scheduled' || req.delayActive || isWorkDone) && !isVerifiedResolved },
                           { label: 'Resolved', done: isVerifiedResolved, active: false }
-                        ].map((node, i) => (
-                          <div key={i} className="flex flex-col items-center">
-                            <div className="flex items-center w-full">
-                              <span className={`h-0.5 w-full transition-colors duration-500 ${i === 0 ? 'invisible' : (node.done ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
-                              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border-2 transition-all duration-300 ${
-                                node.done 
-                                  ? (req.delayActive && i === 2
-                                      ? `bg-amber-500 border-amber-500 ${node.active ? 'animate-pulse-ring-amber' : ''}`
-                                      : `bg-[#F48120] border-[#F48120] ${node.active ? 'animate-pulse-ring' : ''}`) 
-                                  : 'bg-[var(--bg-card)] border-[var(--border-card)]'
-                              }`} />
-                              <span className={`h-0.5 w-full transition-colors duration-500 ${i === 3 ? 'invisible' : (node.done && i < 2 ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
+                        ].map((node, i, nodes) => {
+                          const leftDone = i > 0 && node.done;
+                          const rightDone = i < nodes.length - 1 && nodes[i + 1].done;
+
+                          return (
+                            <div key={i} className="flex flex-col items-center">
+                              <div className="flex items-center w-full">
+                                <span className={`h-0.5 w-full transition-colors duration-500 ${i === 0 ? 'invisible' : (leftDone ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
+                                <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border-2 transition-all duration-300 ${
+                                  node.done 
+                                    ? (req.delayActive && i === 2
+                                        ? `bg-amber-500 border-amber-500 ${node.active ? 'animate-pulse-ring-amber' : ''}`
+                                        : `bg-[#F48120] border-[#F48120] ${node.active ? 'animate-pulse-ring' : ''}`) 
+                                    : 'bg-[var(--bg-card)] border-[var(--border-card)]'
+                                }`} />
+                                <span className={`h-0.5 w-full transition-colors duration-500 ${i === nodes.length - 1 ? 'invisible' : (rightDone ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
+                              </div>
+                              <span className={`mt-2 whitespace-nowrap text-center text-[10px] sm:text-[11px] font-medium block transition-colors duration-300 ${node.done ? 'text-[#F48120] font-bold' : 'theme-text-secondary'}`}>
+                                {node.label}
+                              </span>
                             </div>
-                            <span className={`mt-2 whitespace-nowrap text-center text-[10px] sm:text-[11px] font-medium block transition-colors duration-300 ${node.done ? 'text-[#F48120] font-bold' : 'theme-text-secondary'}`}>
-                              {node.label}
-                            </span>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -311,13 +435,40 @@ export default function StudentDashboard({
                           {req.delayReason}
                         </div>
                       )}
+                      {(req.reinspectionActive || req.currentStageV2 === 'Re-Inspection Scheduled') && (
+                        <div className="text-[11px] text-[#F48120] font-semibold pt-1 border-t border-[var(--border-card)]/50">
+                          📅 Re-Inspection Scheduled: {req.reinspectionScheduledFor || 'Today, 4:00 PM – 6:00 PM'}
+                        </div>
+                      )}
+                      {req.reinspectionCompletedAt && isWorkDone && !isVerifiedResolved && (
+                        <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold pt-1 border-t border-[var(--border-card)]/50">
+                          ✓ Re-inspection completed ({req.reinspectionCompletedAt}). Please verify below.
+                        </div>
+                      )}
+                      {req.currentStageV2?.includes('Reopened') && (
+                        <div className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold pt-1 border-t border-[var(--border-card)]/50">
+                          ✕ Marked Still Not Resolved: "{req.studentFeedback || 'Re-inspection requested.'}"
+                        </div>
+                      )}
+                      {req.wardenNudgedAt && (
+                        <div className="text-[11px] text-[#F48120] font-semibold pt-1 border-t border-[var(--border-card)]/50">
+                          🔔 Hostel Warden nudged maintenance team ({req.wardenNudgedAt})
+                        </div>
+                      )}
+                      {req.wardenNote && (
+                        <div className="text-[11px] theme-text-primary pt-1 border-t border-[var(--border-card)]/50">
+                          <strong className="text-[#F48120]">Warden Directive:</strong> {req.wardenNote}
+                        </div>
+                      )}
                     </div>
 
-                    {/* 5. Two-Way Resolution Gate (my-4 p-4 sm:p-5 rounded-xl on ticket 5847104) */}
+                    {/* 5. Two-Way Resolution Gate (my-4 p-4 sm:p-5 rounded-xl on Work Done tickets) */}
                     {isWorkDone && !isVerifiedResolved && (
                       <div className="my-4 p-4 sm:p-5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30">
                         <p className="text-xs font-bold theme-text-primary mb-3">
-                          Is the ceiling fan regulator fixed in your room?
+                          {req.reinspectionCompletedAt
+                            ? 'Re-inspection is done! Is this problem solved in your room now?'
+                            : 'Is this issue fixed in your room?'}
                         </p>
                         <div className="grid grid-cols-2 gap-3">
                           <button
@@ -343,16 +494,38 @@ export default function StudentDashboard({
 
                     {/* Star Rating on Verified Resolved */}
                     {isVerifiedResolved && (
-                      <div className="my-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs">
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Physically Verified in Room 207</span>
+                      <div className="my-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-2 text-xs">
+                        <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5 min-w-0 truncate">
+                          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                          <span className="truncate">Physically Verified · {req.location}</span>
                         </span>
-                        <div className="flex items-center text-amber-400">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          ))}
-                        </div>
+                        {req.studentRating ? (
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            <div className="flex items-center">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`w-3.5 h-3.5 ${
+                                    s <= req.studentRating
+                                      ? 'fill-amber-400 text-amber-400'
+                                      : 'text-[var(--border-card)]'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="font-mono font-bold text-amber-600 dark:text-amber-400 text-[11px]">
+                              {req.studentRating}/5
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onOpenFeedbackModal && onOpenFeedbackModal(req.id)}
+                            className="text-[11px] font-semibold text-[#F48120] hover:underline flex-shrink-0"
+                          >
+                            Rate Service →
+                          </button>
+                        )}
                       </div>
                     )}
 
