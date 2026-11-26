@@ -65,14 +65,14 @@ export default function WardenDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
       )}
 
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
-      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8">
+      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
         {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
         <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
@@ -127,13 +127,14 @@ export default function WardenDashboard({
 
         {/* Exception Cards (space-y-5) */}
         <div className="space-y-5">
-          {complaints.filter(c => c.delayActive || c.isEscalatedToWarden || c.currentStageV2?.includes('Reopened') || c.isOpen).map((req) => {
+          {complaints.filter(c => c.delayActive || c.isEscalatedToWarden || c.currentStageV2?.includes('Reopened') || c.isOpen).map((req, index) => {
             const isDetailsOpen = !!expandedDetails[req.id];
 
             return (
               <div
                 key={req.id}
-                className="theme-card rounded-[20px] p-5 sm:p-6 transition-colors"
+                style={{ '--stagger-index': index }}
+                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
               >
                 {/* Header: ID + Location (mb-3) */}
                 <div className="flex items-center justify-between text-xs font-bold mb-3 gap-2">
@@ -180,54 +181,56 @@ export default function WardenDashboard({
                     className="py-2.5 px-3.5 rounded-xl theme-text-secondary hover:theme-text-primary flex items-center gap-1.5 transition-colors"
                   >
                     <span>Details &amp; History</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isDetailsOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDetailsOpen ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
 
-                {/* Details & History Drawer (mt-4 pt-4 border-t space-y-4 p-4 sm:p-5 rounded-xl) */}
-                {isDetailsOpen && (
-                  <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs animate-fade-in">
-                    
-                    {/* Audit History */}
-                    <div>
-                      <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-2">
-                        Timeline History:
-                      </span>
-                      <div className="space-y-2 pl-3 border-l-2 border-[#F48120] text-[11px]">
-                        {req.chronologicalHistory?.map((log, i) => (
-                          <div key={i} className="leading-snug">
-                            <span className="font-mono text-[10px] theme-text-secondary">{log.timestamp} — </span>
-                            <span className="theme-text-primary font-medium">{log.message}</span>
-                          </div>
-                        ))}
+                {/* Details & History Drawer (Smooth CSS Grid Accordion) */}
+                <div className="accordion-panel" data-open={isDetailsOpen}>
+                  <div className="accordion-inner">
+                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+                      
+                      {/* Audit History */}
+                      <div>
+                        <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-2">
+                          Timeline History:
+                        </span>
+                        <div className="space-y-2 pl-3 border-l-2 border-[#F48120] text-[11px]">
+                          {req.chronologicalHistory?.map((log, i) => (
+                            <div key={i} className="leading-snug">
+                              <span className="font-mono text-[10px] theme-text-secondary">{log.timestamp} — </span>
+                              <span className="theme-text-primary font-medium">{log.message}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Add Directive Note */}
-                    <div className="space-y-2 pt-1 border-t border-[var(--border-card)]/50">
-                      <label className="block text-[10px] font-bold theme-text-secondary uppercase">
-                        Attach Warden Directive:
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={noteInputs[req.id] || ''}
-                          onChange={(e) => setNoteInputs(prev => ({ ...prev, [req.id]: e.target.value }))}
-                          placeholder="e.g. Authorized local purchase of cartridge if delayed past 5 PM..."
-                          className="flex-1 p-2.5 text-xs rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleAddNote(req.id)}
-                          className="btn-lpu-gradient px-4 py-2.5 text-white font-semibold text-xs rounded-xl shadow-2xs hover:opacity-95"
-                        >
-                          Attach
-                        </button>
+                      {/* Add Directive Note */}
+                      <div className="space-y-2 pt-1 border-t border-[var(--border-card)]/50">
+                        <label className="block text-[10px] font-bold theme-text-secondary uppercase">
+                          Attach Warden Directive:
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={noteInputs[req.id] || ''}
+                            onChange={(e) => setNoteInputs(prev => ({ ...prev, [req.id]: e.target.value }))}
+                            placeholder="e.g. Authorized local purchase of cartridge if delayed past 5 PM..."
+                            className="flex-1 p-2.5 text-xs rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAddNote(req.id)}
+                            className="btn-lpu-gradient px-4 py-2.5 text-white font-semibold text-xs rounded-xl shadow-2xs hover:opacity-95"
+                          >
+                            Attach
+                          </button>
+                        </div>
                       </div>
-                    </div>
 
+                    </div>
                   </div>
-                )}
+                </div>
 
               </div>
             );

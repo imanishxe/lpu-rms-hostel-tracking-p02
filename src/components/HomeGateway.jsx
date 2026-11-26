@@ -95,14 +95,14 @@ export default function HomeGateway({
     >
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
-      <div className="max-w-[500px] w-full mx-auto my-auto px-5 py-6 sm:px-6 sm:py-8">
+      <div className="max-w-[500px] w-full mx-auto my-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
         {/* 1. Top Brand Card (rounded-[20px] p-5 sm:p-6 mb-6, w-12 h-12 rounded-2xl, gap-3.5) */}
         <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center gap-3.5">
@@ -193,23 +193,24 @@ export default function HomeGateway({
 
         {/* 4. Perspective Cards (space-y-5) */}
         <div className="space-y-5">
-          {roles.map((role) => {
+          {roles.map((role, index) => {
             const Icon = role.icon;
             const isOpen = openDropdowns[role.id];
 
             return (
               <div
                 key={role.id}
-                className="theme-card rounded-[20px] overflow-hidden transition-all duration-150"
+                style={{ '--stagger-index': index }}
+                className="theme-card theme-card-interactive animate-card-enter rounded-[20px] overflow-hidden"
               >
                 {/* Collapsed row (p-4 sm:p-5 with gap-3, vertically aligned items-center) */}
                 <div 
                   onClick={() => onSelectRole(role.id)}
-                  className="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none"
+                  className="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none group"
                 >
                   {/* Left: Soft Orange Icon Circle + Role Name Only */}
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-accent-soft)] flex items-center justify-center flex-shrink-0 text-[#F48120]">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-accent-soft)] flex items-center justify-center flex-shrink-0 text-[#F48120] transition-transform duration-200 group-hover:scale-105">
                       <Icon className="w-5 h-5" />
                     </div>
                     <h3 className="text-sm sm:text-[15px] font-semibold theme-text-primary leading-tight truncate">
@@ -228,7 +229,7 @@ export default function HomeGateway({
                       className="w-9 h-9 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
                       title="Show role details & capabilities"
                     >
-                      <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Enter Button */}
@@ -241,28 +242,30 @@ export default function HomeGateway({
                       className="px-3.5 py-2 rounded-xl btn-lpu-gradient text-xs font-semibold shadow-xs flex items-center gap-1.5"
                     >
                       <span>Enter</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </button>
 
                   </div>
                 </div>
 
-                {/* Dropdown Drawer (Expanded ONLY on click, mt-4 pt-4 border-t space-y-2.5 p-4 sm:p-5) */}
-                {isOpen && (
-                  <div className="p-4 sm:p-5 mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl text-xs space-y-2.5 animate-fade-in">
-                    <div className="font-semibold text-[#F48120] text-xs">
-                      Persona: {role.persona}
+                {/* Dropdown Drawer (Smooth CSS Grid Accordion) */}
+                <div className="accordion-panel" data-open={isOpen}>
+                  <div className="accordion-inner">
+                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-b-[20px] text-xs space-y-2.5">
+                      <div className="font-semibold text-[#F48120] text-xs">
+                        Persona: {role.persona}
+                      </div>
+                      <ul className="space-y-1.5 theme-text-secondary text-[11px] leading-relaxed">
+                        {role.bullets.map((b, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="text-[#F48120] font-bold mt-0.5">•</span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="space-y-1.5 theme-text-secondary text-[11px] leading-relaxed">
-                      {role.bullets.map((b, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="text-[#F48120] font-bold mt-0.5">•</span>
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                )}
+                </div>
 
               </div>
             );

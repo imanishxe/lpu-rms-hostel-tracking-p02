@@ -86,14 +86,14 @@ export default function TechnicianDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
       )}
 
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
-      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8">
+      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
         {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
         <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
@@ -151,13 +151,14 @@ export default function TechnicianDashboard({
 
         {/* Request Cards (space-y-5) */}
         <div className="space-y-5">
-          {filteredList.map((req) => {
+          {filteredList.map((req, index) => {
             const isDelayOpen = openDelayDropdown === req.id;
 
             return (
               <div
-                key={req.id}
-                className="theme-card rounded-[20px] p-5 sm:p-6 transition-colors"
+                key={`${filter}-${req.id}`}
+                style={{ '--stagger-index': index }}
+                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
               >
                 {/* Header: Request ID + Location (mb-3) */}
                 <div className="flex items-center justify-between text-xs font-bold mb-3 gap-2">
@@ -217,62 +218,64 @@ export default function TechnicianDashboard({
                     className="btn-outline-neutral py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5"
                   >
                     <span>Log Delay</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isDelayOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDelayOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                 </div>
 
-                {/* Inline Delay Drawer (mt-4 pt-4 border-t space-y-3.5 p-4 sm:p-5 rounded-xl) */}
-                {isDelayOpen && (
-                  <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-3.5 text-xs animate-fade-in">
-                    <div>
-                      <label className="block text-[11px] font-bold theme-text-secondary uppercase mb-1.5">
-                        Select Delay Reason:
-                      </label>
-                      <select
-                        value={selectedReason}
-                        onChange={(e) => setSelectedReason(e.target.value)}
-                        className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
-                      >
-                        {delayReasons.map((r, i) => (
-                          <option key={i} value={r}>{r}</option>
-                        ))}
-                      </select>
-                    </div>
+                {/* Inline Delay Drawer (Smooth CSS Grid Accordion) */}
+                <div className="accordion-panel" data-open={isDelayOpen}>
+                  <div className="accordion-inner">
+                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-3.5 text-xs">
+                      <div>
+                        <label className="block text-[11px] font-bold theme-text-secondary uppercase mb-1.5">
+                          Select Delay Reason:
+                        </label>
+                        <select
+                          value={selectedReason}
+                          onChange={(e) => setSelectedReason(e.target.value)}
+                          className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                        >
+                          {delayReasons.map((r, i) => (
+                            <option key={i} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div>
-                      <label className="block text-[11px] font-bold theme-text-secondary uppercase mb-1.5">
-                        Revised Estimated Completion:
-                      </label>
-                      <select
-                        value={selectedEta}
-                        onChange={(e) => setSelectedEta(e.target.value)}
-                        className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
-                      >
-                        {etaOptions.map((e, i) => (
-                          <option key={i} value={e}>{e}</option>
-                        ))}
-                      </select>
-                    </div>
+                      <div>
+                        <label className="block text-[11px] font-bold theme-text-secondary uppercase mb-1.5">
+                          Revised Estimated Completion:
+                        </label>
+                        <select
+                          value={selectedEta}
+                          onChange={(e) => setSelectedEta(e.target.value)}
+                          className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                        >
+                          {etaOptions.map((e, i) => (
+                            <option key={i} value={e}>{e}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div className="flex justify-end gap-2.5 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setOpenDelayDropdown(null)}
-                        className="px-3 py-2 text-xs theme-text-secondary hover:text-[var(--text-primary)] font-semibold"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleApplyDelay(req.id)}
-                        className="btn-lpu-gradient text-xs font-semibold px-4 py-2 rounded-xl shadow-xs"
-                      >
-                        Confirm Delay
-                      </button>
+                      <div className="flex justify-end gap-2.5 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setOpenDelayDropdown(null)}
+                          className="px-3 py-2 text-xs theme-text-secondary hover:text-[var(--text-primary)] font-semibold"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleApplyDelay(req.id)}
+                          className="btn-lpu-gradient text-xs font-semibold px-4 py-2 rounded-xl shadow-xs"
+                        >
+                          Confirm Delay
+                        </button>
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
 
               </div>
             );

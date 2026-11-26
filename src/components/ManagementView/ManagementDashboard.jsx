@@ -47,14 +47,14 @@ export default function ManagementDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
       )}
 
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
-      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8">
+      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
         {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
         <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
@@ -116,14 +116,15 @@ export default function ManagementDashboard({
 
         {/* Hostel Block Cards (space-y-5) */}
         <div className="space-y-5">
-          {data.hostelBlockComparison.map((block) => {
+          {data.hostelBlockComparison.map((block, index) => {
             const isOpen = !!openBlockDropdowns[block.id];
             const isApproved = !!approvedBlocks[block.id];
 
             return (
               <div
                 key={block.id}
-                className="rounded-[20px] theme-card shadow-xs overflow-hidden transition-colors"
+                style={{ '--stagger-index': index }}
+                className="rounded-[20px] theme-card theme-card-interactive animate-card-enter shadow-xs overflow-hidden"
               >
                 {/* Horizontal Card Row (p-4 sm:p-5 flex items-center justify-between gap-3) */}
                 <div 
@@ -156,57 +157,59 @@ export default function ManagementDashboard({
                       isOpen ? 'bg-[#F48120] text-white border-[#F48120]' : 'theme-border theme-text-secondary btn-outline-neutral'
                     }`}
                   >
-                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
 
-                {/* Dropdown Breakdown Drawer (mt-4 pt-4 border-t space-y-3.5 p-4 sm:p-5 rounded-xl) */}
-                {isOpen && (
-                  <div className="p-4 sm:p-5 mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl space-y-3.5 text-xs animate-fade-in">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
-                      <div className="p-3 rounded-xl theme-card theme-border border">
-                        <span className="font-bold text-[#F48120] block mb-0.5">Plumbing:</span>
-                        <span className="theme-text-secondary leading-snug">{block.plumbingBreakdown}</span>
+                {/* Dropdown Breakdown Drawer (Smooth CSS Grid Accordion) */}
+                <div className="accordion-panel" data-open={isOpen}>
+                  <div className="accordion-inner">
+                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-b-[20px] space-y-3.5 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+                        <div className="p-3 rounded-xl theme-card theme-border border">
+                          <span className="font-bold text-[#F48120] block mb-0.5">Plumbing:</span>
+                          <span className="theme-text-secondary leading-snug">{block.plumbingBreakdown}</span>
+                        </div>
+                        <div className="p-3 rounded-xl theme-card theme-border border">
+                          <span className="font-bold text-sky-600 dark:text-sky-400 block mb-0.5">Electrical:</span>
+                          <span className="theme-text-secondary leading-snug">{block.electricalBreakdown}</span>
+                        </div>
+                        <div className="p-3 rounded-xl theme-card theme-border border">
+                          <span className="font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Carpentry:</span>
+                          <span className="theme-text-secondary leading-snug">{block.carpentryBreakdown}</span>
+                        </div>
                       </div>
-                      <div className="p-3 rounded-xl theme-card theme-border border">
-                        <span className="font-bold text-sky-600 dark:text-sky-400 block mb-0.5">Electrical:</span>
-                        <span className="theme-text-secondary leading-snug">{block.electricalBreakdown}</span>
-                      </div>
-                      <div className="p-3 rounded-xl theme-card theme-border border">
-                        <span className="font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Carpentry:</span>
-                        <span className="theme-text-secondary leading-snug">{block.carpentryBreakdown}</span>
-                      </div>
-                    </div>
 
-                    <div className="pt-2 flex items-center justify-between gap-3 border-t border-[var(--border-card)]/50">
-                      <span className="text-xs theme-text-secondary">
-                        Satisfaction: <strong className="theme-text-primary font-bold">{block.studentSatisfaction}/5.0</strong>
-                      </span>
+                      <div className="pt-2 flex items-center justify-between gap-3 border-t border-[var(--border-card)]/50">
+                        <span className="text-xs theme-text-secondary">
+                          Satisfaction: <strong className="theme-text-primary font-bold">{block.studentSatisfaction}/5.0</strong>
+                        </span>
 
-                      <button
-                        type="button"
-                        onClick={() => handleApprove(block.id, block.block)}
-                        className={`text-xs font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs ${
-                          isApproved 
-                            ? 'bg-emerald-600 text-white cursor-default' 
-                            : 'btn-lpu-gradient text-white hover:opacity-95'
-                        }`}
-                      >
-                        {isApproved ? (
-                          <>
-                            <Check className="w-4 h-4" />
-                            <span>Fast-Track Approved</span>
-                          </>
-                        ) : (
-                          <>
-                            <PackageCheck className="w-4 h-4" />
-                            <span>Approve Fast-Track Parts</span>
-                          </>
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleApprove(block.id, block.block)}
+                          className={`text-xs font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs ${
+                            isApproved 
+                              ? 'bg-emerald-600 text-white cursor-default' 
+                              : 'btn-lpu-gradient text-white hover:opacity-95'
+                          }`}
+                        >
+                          {isApproved ? (
+                            <>
+                              <Check className="w-4 h-4" />
+                              <span>Fast-Track Approved</span>
+                            </>
+                          ) : (
+                            <>
+                              <PackageCheck className="w-4 h-4" />
+                              <span>Approve Fast-Track Parts</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
 
               </div>
             );

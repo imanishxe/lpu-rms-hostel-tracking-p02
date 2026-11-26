@@ -48,8 +48,8 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-4xl w-full my-auto overflow-hidden theme-text-primary flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-modal-backdrop overflow-y-auto">
+      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-4xl w-full my-auto overflow-hidden theme-text-primary flex flex-col max-h-[90vh] animate-modal-panel">
         
         {/* Header */}
         <div className="p-5 sm:p-6 flex items-center justify-between flex-shrink-0 border-b theme-border">

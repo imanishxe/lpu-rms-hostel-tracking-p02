@@ -60,7 +60,7 @@ export default function StudentDashboard({
       className="min-h-screen theme-page-bg transition-colors duration-150"
     >
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
-      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8">
+      <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
         {/* 1. Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
         <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
@@ -161,15 +161,16 @@ export default function StudentDashboard({
 
         {/* 3. Request Cards (space-y-5) */}
         <div className="space-y-5">
-          {filteredList.map((req) => {
+          {filteredList.map((req, index) => {
             const isDetailsOpen = !!expandedDetails[req.id];
             const isWorkDone = req.currentStageV2 === 'Work Done' || req.statusLabelV1 === 'Work Done';
             const isVerifiedResolved = req.currentStageV2 === 'Verified Resolved';
 
             return (
               <div
-                key={req.id}
-                className="theme-card rounded-[20px] p-5 sm:p-6 transition-colors"
+                key={`${currentVersion}-${activeTab}-${req.id}`}
+                style={{ '--stagger-index': index }}
+                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
               >
                 
                 {/* ==========================================
@@ -268,22 +269,24 @@ export default function StudentDashboard({
                     <div className="my-4 py-3.5 px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-card)]">
                       <div className="grid grid-cols-4 items-center text-center select-none">
                         {[
-                          { label: 'Submitted', done: true },
-                          { label: 'Assigned', done: req.currentStageV2 !== 'Submitted' },
-                          { label: 'In Progress', done: req.currentStageV2 === 'In Progress' || req.delayActive || isWorkDone || isVerifiedResolved },
-                          { label: 'Resolved', done: isVerifiedResolved }
+                          { label: 'Submitted', done: true, active: req.currentStageV2 === 'Submitted' },
+                          { label: 'Assigned', done: req.currentStageV2 !== 'Submitted', active: req.currentStageV2 === 'Assigned' },
+                          { label: 'In Progress', done: req.currentStageV2 === 'In Progress' || req.delayActive || isWorkDone || isVerifiedResolved, active: (req.currentStageV2 === 'In Progress' || req.delayActive || isWorkDone) && !isVerifiedResolved },
+                          { label: 'Resolved', done: isVerifiedResolved, active: false }
                         ].map((node, i) => (
                           <div key={i} className="flex flex-col items-center">
                             <div className="flex items-center w-full">
-                              <span className={`h-0.5 w-full ${i === 0 ? 'invisible' : (node.done ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
-                              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border-2 ${
+                              <span className={`h-0.5 w-full transition-colors duration-500 ${i === 0 ? 'invisible' : (node.done ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
+                              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border-2 transition-all duration-300 ${
                                 node.done 
-                                  ? (req.delayActive && i === 2 ? 'bg-amber-500 border-amber-500' : 'bg-[#F48120] border-[#F48120]') 
+                                  ? (req.delayActive && i === 2
+                                      ? `bg-amber-500 border-amber-500 ${node.active ? 'animate-pulse-ring-amber' : ''}`
+                                      : `bg-[#F48120] border-[#F48120] ${node.active ? 'animate-pulse-ring' : ''}`) 
                                   : 'bg-[var(--bg-card)] border-[var(--border-card)]'
                               }`} />
-                              <span className={`h-0.5 w-full ${i === 3 ? 'invisible' : (node.done && i < 2 ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
+                              <span className={`h-0.5 w-full transition-colors duration-500 ${i === 3 ? 'invisible' : (node.done && i < 2 ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
                             </div>
-                            <span className={`mt-2 whitespace-nowrap text-center text-[10px] sm:text-[11px] font-medium block ${node.done ? 'text-[#F48120] font-bold' : 'theme-text-secondary'}`}>
+                            <span className={`mt-2 whitespace-nowrap text-center text-[10px] sm:text-[11px] font-medium block transition-colors duration-300 ${node.done ? 'text-[#F48120] font-bold' : 'theme-text-secondary'}`}>
                               {node.label}
                             </span>
                           </div>
@@ -365,89 +368,91 @@ export default function StudentDashboard({
                         className="text-[#F48120] hover:underline font-semibold text-xs flex items-center gap-1 py-1"
                       >
                         <span>More Details</span>
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isDetailsOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDetailsOpen ? 'rotate-180' : ''}`} />
                       </button>
                     </div>
 
-                    {/* Expanded Drawer (mt-4 pt-4 border-t space-y-4 p-4 sm:p-5) */}
-                    {isDetailsOpen && (
-                      <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs animate-fade-in">
-                        
-                        {/* Description */}
-                        <div>
-                          <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-1">
-                            Full Issue Description:
-                          </span>
-                          <p className="theme-text-primary text-[11.5px] leading-relaxed">
-                            {req.description}
-                          </p>
-                        </div>
-
-                        {/* Update History (space-y-2.5) */}
-                        <div>
-                          <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-1.5">
-                            Timestamped Updates:
-                          </span>
-                          <div className="space-y-2 pl-3 border-l-2 border-[#F48120] text-[11px]">
-                            {req.chronologicalHistory?.map((log, i) => (
-                              <div key={i} className="leading-snug">
-                                <span className="theme-text-secondary font-mono text-[10px]">{log.timestamp} — </span>
-                                <span className="theme-text-primary font-medium">{log.message}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Escalation Box (p-3.5 rounded-xl) */}
-                        <div className="p-3.5 rounded-xl theme-card flex items-center justify-between gap-3">
+                    {/* Expanded Drawer (Smooth CSS Grid Accordion) */}
+                    <div className="accordion-panel" data-open={isDetailsOpen}>
+                      <div className="accordion-inner">
+                        <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+                          
+                          {/* Description */}
                           <div>
-                            <span className="font-bold theme-text-primary block text-xs">
-                              Need Warden Intervention?
+                            <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-1">
+                              Full Issue Description:
                             </span>
-                            <span className="text-[10px] theme-text-secondary">
-                              Standard SLA: 48 hours.
-                            </span>
+                            <p className="theme-text-primary text-[11.5px] leading-relaxed">
+                              {req.description}
+                            </p>
                           </div>
 
-                          {req.isEscalatedToWarden ? (
-                            <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-lg">
-                              ✓ Escalated to Warden
+                          {/* Update History (space-y-2.5) */}
+                          <div>
+                            <span className="text-[10px] uppercase font-bold theme-text-secondary block mb-1.5">
+                              Timestamped Updates:
                             </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => onOpenEscalateModal(req.id)}
-                              className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs hover:opacity-95"
-                            >
-                              Escalate to Warden
-                            </button>
-                          )}
-                        </div>
+                            <div className="space-y-2 pl-3 border-l-2 border-[#F48120] text-[11px]">
+                              {req.chronologicalHistory?.map((log, i) => (
+                                <div key={i} className="leading-snug">
+                                  <span className="theme-text-secondary font-mono text-[10px]">{log.timestamp} — </span>
+                                  <span className="theme-text-primary font-medium">{log.message}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
 
-                        {/* Alerts Checkboxes */}
-                        <div className="flex items-center gap-5 text-xs theme-text-secondary pt-1">
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={cardAlerts.sms}
-                              onChange={(e) => setCardAlerts(prev => ({ ...prev, sms: e.target.checked }))}
-                              className="accent-[#F48120]"
-                            />
-                            <span>SMS Alerts</span>
-                          </label>
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={cardAlerts.touchApp}
-                              onChange={(e) => setCardAlerts(prev => ({ ...prev, touchApp: e.target.checked }))}
-                              className="accent-[#F48120]"
-                            />
-                            <span>LPU Touch Push</span>
-                          </label>
-                        </div>
+                          {/* Escalation Box (p-3.5 rounded-xl) */}
+                          <div className="p-3.5 rounded-xl theme-card flex items-center justify-between gap-3">
+                            <div>
+                              <span className="font-bold theme-text-primary block text-xs">
+                                Need Warden Intervention?
+                              </span>
+                              <span className="text-[10px] theme-text-secondary">
+                                Standard SLA: 48 hours.
+                              </span>
+                            </div>
 
+                            {req.isEscalatedToWarden ? (
+                              <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-lg">
+                                ✓ Escalated to Warden
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => onOpenEscalateModal(req.id)}
+                                className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs hover:opacity-95"
+                              >
+                                Escalate to Warden
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Alerts Checkboxes */}
+                          <div className="flex items-center gap-5 text-xs theme-text-secondary pt-1">
+                            <label className="flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={cardAlerts.sms}
+                                onChange={(e) => setCardAlerts(prev => ({ ...prev, sms: e.target.checked }))}
+                                className="accent-[#F48120]"
+                              />
+                              <span>SMS Alerts</span>
+                            </label>
+                            <label className="flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={cardAlerts.touchApp}
+                                onChange={(e) => setCardAlerts(prev => ({ ...prev, touchApp: e.target.checked }))}
+                                className="accent-[#F48120]"
+                              />
+                              <span>LPU Touch Push</span>
+                            </label>
+                          </div>
+
+                        </div>
                       </div>
-                    )}
+                    </div>
 
                   </div>
                 )}

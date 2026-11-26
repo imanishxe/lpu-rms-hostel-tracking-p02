@@ -41,8 +41,8 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-modal-backdrop">
+      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
         
         {/* Real LPU RMS Top Header Bar */}
         <div className="p-5 sm:p-6 border-b theme-border flex items-center justify-between">

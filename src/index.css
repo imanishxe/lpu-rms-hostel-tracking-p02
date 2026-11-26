@@ -14,6 +14,9 @@
     --accent-primary: #F48120;
     --accent-gradient: linear-gradient(135deg, #F48120 0%, #F6A028 100%);
     --shadow-card: 0 4px 24px -4px rgba(28, 25, 23, 0.06);
+    --shadow-card-hover: 0 10px 28px -6px rgba(244, 129, 32, 0.12), 0 4px 12px -2px rgba(28, 25, 23, 0.06);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     /* Semantic status badges */
     --badge-resolved-text: #059669;
@@ -35,6 +38,7 @@
     --accent-primary: #F48120;
     --accent-gradient: linear-gradient(135deg, #F48120 0%, #FF9838 100%);
     --shadow-card: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    --shadow-card-hover: 0 12px 32px -6px rgba(244, 129, 32, 0.16), 0 6px 16px -4px rgba(0, 0, 0, 0.55);
 
     /* Semantic status badges */
     --badge-resolved-text: #34D399;
@@ -94,27 +98,42 @@
 .btn-lpu-gradient {
   background: var(--accent-gradient);
   color: #FFFFFF;
-  transition: opacity 0.15s ease, transform 0.1s ease;
+  transition: opacity 0.18s ease, transform 0.16s var(--ease-out-expo), box-shadow 0.2s ease;
 }
 
 .btn-lpu-gradient:hover {
-  opacity: 0.94;
+  opacity: 0.95;
+  box-shadow: 0 4px 14px -2px rgba(244, 129, 32, 0.38);
 }
 
 .btn-lpu-gradient:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .btn-outline-neutral {
   border: 1px solid var(--border-card);
   background-color: var(--bg-card);
   color: var(--text-primary);
-  transition: all 0.15s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.16s var(--ease-out-expo);
 }
 
 .btn-outline-neutral:hover {
   border-color: var(--accent-primary);
   color: var(--accent-primary);
+}
+
+.btn-outline-neutral:active {
+  transform: scale(0.97);
+}
+
+.theme-card-interactive {
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), border-color 0.2s ease, background-color 0.15s ease;
+}
+
+.theme-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(244, 129, 32, 0.35);
 }
 
 /* Semantic Badges */
@@ -144,4 +163,158 @@
 ::-webkit-scrollbar-thumb {
   background: var(--border-card);
   border-radius: 4px;
+}
+
+/* ==========================================
+   MOTION & MICRO-INTERACTION SYSTEM
+   ========================================== */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardStagger {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastDropIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 129, 32, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(244, 129, 32, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 129, 32, 0);
+  }
+}
+
+@keyframes pulseRingAmber {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeSlideUp 0.26s var(--ease-out-expo) both;
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.32s var(--ease-out-expo) both;
+}
+
+.animate-card-enter {
+  animation: cardStagger 0.38s var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.animate-modal-panel {
+  animation: modalPanelIn 0.28s var(--ease-out-expo) both;
+}
+
+.animate-toast-in {
+  animation: toastDropIn 0.3s var(--ease-spring) both;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s infinite;
+}
+
+.animate-pulse-ring-amber {
+  animation: pulseRingAmber 2.2s infinite;
+}
+
+/* Smooth CSS Grid Accordion for Dropdowns */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s var(--ease-out-expo), opacity 0.22s ease;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
