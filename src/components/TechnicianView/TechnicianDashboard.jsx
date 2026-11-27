@@ -285,7 +285,9 @@ export default function TechnicianDashboard({
                 {/* Reopened / Still Not Resolved Alert */}
                 {isReopened && (
                   <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
-                    ✕ Student Reported Still Not Resolved: "{req.studentFeedback || 'Issue persists after repair.'}"
+                    {req.reopenedAfterVerify
+                      ? `✕ Verified & Resolved previously, but reopened by student: "${req.reopenReason || req.studentFeedback || 'Issue recurred.'}"`
+                      : `✕ Student Reported Still Not Resolved: "${req.studentFeedback || 'Issue persists after repair.'}"`}
                   </div>
                 )}
 

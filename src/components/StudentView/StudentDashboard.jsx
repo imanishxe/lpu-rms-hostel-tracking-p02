@@ -34,6 +34,8 @@ export default function StudentDashboard({
 }) {
   const [activeTab, setActiveTab] = useState('All');
   const [toastNotice, setToastNotice] = useState('');
+  const [reopenDrafts, setReopenDrafts] = useState({});
+  const [reopenOpenId, setReopenOpenId] = useState(null);
 
   useEffect(() => {
     if (studentNotifications.length > 0) {
@@ -447,7 +449,9 @@ export default function StudentDashboard({
                       )}
                       {req.currentStageV2?.includes('Reopened') && (
                         <div className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold pt-1 border-t border-[var(--border-card)]/50">
-                          ✕ Marked Still Not Resolved: "{req.studentFeedback || 'Re-inspection requested.'}"
+                          {req.reopenedAfterVerify
+                            ? `✕ Reopen Case (Verified previously, reopened due to: "${req.reopenReason || req.studentFeedback}")`
+                            : `✕ Marked Still Not Resolved: "${req.studentFeedback || 'Re-inspection requested.'}"`}
                         </div>
                       )}
                       {req.wardenNudgedAt && (
@@ -575,31 +579,97 @@ export default function StudentDashboard({
                             </div>
                           </div>
 
-                          {/* Escalation Box (p-3.5 rounded-xl) */}
-                          <div className="p-3.5 rounded-xl theme-card flex items-center justify-between gap-3">
-                            <div>
-                              <span className="font-bold theme-text-primary block text-xs">
-                                Need Warden Intervention?
-                              </span>
-                              <span className="text-[10px] theme-text-secondary">
-                                Standard SLA: 48 hours.
-                              </span>
-                            </div>
+                          {/* Action Box: Reopen Case (only when Verified Resolved) OR Escalate to Warden (when open) */}
+                          {isVerifiedResolved ? (
+                            <div className="p-3.5 rounded-xl theme-card space-y-3">
+                              <div className="flex items-center justify-between gap-3">
+                                <div>
+                                  <span className="font-bold theme-text-primary block text-xs">
+                                    Problem Recurred or Not Fixed?
+                                  </span>
+                                  <span className="text-[10px] theme-text-secondary">
+                                    Reopen this resolved case for Hostel Warden &amp; Maintenance review.
+                                  </span>
+                                </div>
 
-                            {req.isEscalatedToWarden ? (
-                              <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-lg">
-                                ✓ Escalated to Warden
-                              </span>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => onOpenEscalateModal(req.id)}
-                                className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs hover:opacity-95"
-                              >
-                                Escalate to Warden
-                              </button>
-                            )}
-                          </div>
+                                {reopenOpenId !== req.id && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setReopenOpenId(req.id);
+                                      setReopenDrafts(prev => ({
+                                        ...prev,
+                                        [req.id]: prev[req.id] || 'Issue recurred after confirmation and still needs repair.'
+                                      }));
+                                    }}
+                                    className="btn-outline-neutral border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-3 py-1.5 rounded-lg flex-shrink-0"
+                                  >
+                                    Reopen Case
+                                  </button>
+                                )}
+                              </div>
+
+                              {reopenOpenId === req.id && (
+                                <div className="pt-2.5 border-t border-[var(--border-card)] space-y-2.5 animate-fade-in">
+                                  <label className="block text-[10px] font-bold uppercase theme-text-secondary">
+                                    Describe why you are reopening this case:
+                                  </label>
+                                  <textarea
+                                    rows={2}
+                                    value={reopenDrafts[req.id] || ''}
+                                    onChange={(e) => setReopenDrafts(prev => ({ ...prev, [req.id]: e.target.value }))}
+                                    placeholder="e.g. Regulator started sparking again after repair..."
+                                    className="w-full p-2.5 text-xs rounded-xl border border-[var(--border-card)] bg-[var(--bg-subtle)] theme-text-primary outline-none focus:border-[#F48120]"
+                                  />
+                                  <div className="flex items-center justify-end gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setReopenOpenId(null)}
+                                      className="px-3 py-1.5 text-[11px] font-semibold theme-text-secondary hover:theme-text-primary"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const reason = (reopenDrafts[req.id] || '').trim() || 'Issue recurred after confirmation.';
+                                        onReopenComplaint(req.id, reason, { fromVerified: true });
+                                        setReopenOpenId(null);
+                                      }}
+                                      className="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-lg shadow-2xs"
+                                    >
+                                      Confirm Reopen Case
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="p-3.5 rounded-xl theme-card flex items-center justify-between gap-3">
+                              <div>
+                                <span className="font-bold theme-text-primary block text-xs">
+                                  Need Warden Intervention?
+                                </span>
+                                <span className="text-[10px] theme-text-secondary">
+                                  Standard SLA: 48 hours.
+                                </span>
+                              </div>
+
+                              {req.isEscalatedToWarden ? (
+                                <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-lg">
+                                  ✓ Escalated to Warden
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenEscalateModal(req.id)}
+                                  className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs hover:opacity-95"
+                                >
+                                  Escalate to Warden
+                                </button>
+                              )}
+                            </div>
+                          )}
 
                           {/* Alerts Checkboxes */}
                           <div className="flex items-center gap-5 text-xs theme-text-secondary pt-1">

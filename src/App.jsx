@@ -145,21 +145,27 @@ export default function App() {
     triggerToast("Resolution confirmed! Feedback loop completed.");
   };
 
-  // Student Action: Report Still Not Resolved (FIX-05)
-  const handleReopenComplaint = (complaintId, studentReason) => {
+  // Student Action: Report Still Not Resolved (FIX-05) or Reopen Verified Case
+  const handleReopenComplaint = (complaintId, studentReason, options = {}) => {
     const now = getNowTimestamp();
     const target = complaints.find(c => c.id === complaintId);
+    const fromVerified = Boolean(options?.fromVerified) || target?.currentStageV2 === 'Verified Resolved';
 
     setComplaints(prev => prev.map(c => {
       if (c.id === complaintId) {
         return {
           ...c,
-          currentStageV2: 'Reopened — Priority Escalated',
+          previouslyVerifiedResolved: fromVerified ? true : c.previouslyVerifiedResolved,
+          reopenedAfterVerify: fromVerified ? true : c.reopenedAfterVerify,
+          reopenReason: fromVerified ? studentReason : c.reopenReason,
+          currentStageV2: fromVerified ? 'Reopened Case' : 'Reopened — Priority Escalated',
           statusLabelV1: 'Reopened',
           isOpen: true,
           studentVerificationStatus: 'Reopened',
           studentFeedback: studentReason,
-          escalationStatus: `Reopened by student ("Still Not Resolved") on ${now}. Priority re-inspection alerted to Warden & Maintenance.`,
+          escalationStatus: fromVerified
+            ? `Verified and Resolved previously, but reopened on ${now} due to: "${studentReason}".`
+            : `Reopened by student ("Still Not Resolved") on ${now}. Priority re-inspection alerted to Warden & Maintenance.`,
           urgency: 'High',
           chronologicalHistory: [
             {
@@ -167,7 +173,9 @@ export default function App() {
               timestamp: now,
               actor: "Aditya Gupta",
               actorRole: "Student",
-              message: `Student reported issue STILL NOT RESOLVED: "${studentReason}". Re-inspection priority dispatched.`
+              message: fromVerified
+                ? `Student reopened previously Verified & Resolved case: "${studentReason}".`
+                : `Student reported issue STILL NOT RESOLVED: "${studentReason}". Re-inspection priority dispatched.`
             },
             ...c.chronologicalHistory
           ]
@@ -183,13 +191,15 @@ export default function App() {
         rmsCode: target?.rmsCode || complaintId,
         title: target?.title || `Request ${complaintId}`,
         location: target?.location || 'Hostel B – Room 207',
-        type: 'REOPENED',
-        reason: 'Student clicked "Still Not Resolved"',
+        type: fromVerified ? 'REOPENED_AFTER_VERIFY' : 'REOPENED',
+        reason: fromVerified
+          ? 'Verified and Resolved previously, but reopened due to a problem'
+          : 'Student clicked "Still Not Resolved"',
         remarks: studentReason,
         timestamp: now,
         read: false
       },
-      ...prev.filter(n => !(n.complaintId === complaintId && n.type === 'REOPENED'))
+      ...prev.filter(n => !(n.complaintId === complaintId && (n.type === 'REOPENED' || n.type === 'REOPENED_AFTER_VERIFY')))
     ]);
 
     setStudentNotifications(prev => prev.filter(n => n.complaintId !== complaintId));
@@ -199,15 +209,21 @@ export default function App() {
         complaintId,
         rmsCode: target?.rmsCode || complaintId,
         title: target?.title || `Request ${complaintId}`,
-        type: 'REOPENED',
-        reason: 'Student clicked "Still Not Resolved"',
+        type: fromVerified ? 'REOPENED_AFTER_VERIFY' : 'REOPENED',
+        reason: fromVerified
+          ? 'Previously Verified & Resolved case reopened by student — re-dispatch needed'
+          : 'Student clicked "Still Not Resolved"',
         remarks: studentReason,
         timestamp: now,
         read: false
       },
-      ...prev.filter(n => !(n.complaintId === complaintId && n.type === 'REOPENED'))
+      ...prev.filter(n => !(n.complaintId === complaintId && (n.type === 'REOPENED' || n.type === 'REOPENED_AFTER_VERIFY')))
     ]);
-    triggerToast("Request reopened! Priority alert sent to Maintenance Supervisor & Warden.");
+    triggerToast(
+      fromVerified
+        ? "Case reopened! Hostel Warden & Maintenance notified for re-dispatch."
+        : "Request reopened! Priority alert sent to Maintenance Supervisor & Warden."
+    );
   };
 
   // Student Action: Escalate to Warden (FIX-07)

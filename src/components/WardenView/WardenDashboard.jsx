@@ -33,13 +33,15 @@ export default function WardenDashboard({
   useEffect(() => {
     if (wardenNotifications.length > 0) {
       const latest = wardenNotifications[0];
-      const msg = latest.type === 'REOPENED'
-        ? `🚨 Urgent: Request ${latest.complaintId} marked "Still Not Resolved" by student!`
-        : latest.type === 'REINSPECTION_STARTED'
-          ? `🔧 Update: Service Manager going for re-inspection on Request ${latest.complaintId}!`
-          : latest.type === 'REINSPECTION_COMPLETED'
-            ? `✓ Update: Re-inspection done for Request ${latest.complaintId} (awaiting student verify).`
-            : `🚨 Escalation Alert: Student escalated Request ${latest.complaintId} to Warden!`;
+      const msg = latest.type === 'REOPENED_AFTER_VERIFY'
+        ? `🚨 Reopened Case: Request ${latest.complaintId} was Verified & Resolved previously, but reopened!`
+        : latest.type === 'REOPENED'
+          ? `🚨 Urgent: Request ${latest.complaintId} marked "Still Not Resolved" by student!`
+          : latest.type === 'REINSPECTION_STARTED'
+            ? `🔧 Update: Service Manager going for re-inspection on Request ${latest.complaintId}!`
+            : latest.type === 'REINSPECTION_COMPLETED'
+              ? `✓ Update: Re-inspection done for Request ${latest.complaintId} (awaiting student verify).`
+              : `🚨 Escalation Alert: Student escalated Request ${latest.complaintId} to Warden!`;
       setToastNotice(msg);
       const timer = setTimeout(() => setToastNotice(''), 5000);
       if (onMarkNotificationsRead) {
@@ -62,11 +64,19 @@ export default function WardenDashboard({
   };
 
   const handleNudge = (id) => {
+    const target = complaints.find(c => c.id === id);
+    const isPostVerifyReopen = Boolean(target?.reopenedAfterVerify);
     onWardenAction(id, {
       type: 'NUDGE_SUPERVISOR',
-      auditMessage: 'Hostel B Warden Desk nudged Maintenance Supervisor to expedite store part requisition.'
+      auditMessage: isPostVerifyReopen
+        ? `Hostel B Warden Desk nudged Maintenance & re-sent technician to ${target?.location || 'hostel room'} for reopened case.`
+        : 'Hostel B Warden Desk nudged Maintenance Supervisor to expedite store part requisition.'
     });
-    showSuccess("Supervisor nudged! Priority alert sent to maintenance unit.");
+    showSuccess(
+      isPostVerifyReopen
+        ? "Maintenance nudged & re-dispatched to the hostel!"
+        : "Supervisor nudged! Priority alert sent to maintenance unit."
+    );
   };
 
   const handleAddNote = (id) => {
@@ -185,19 +195,21 @@ export default function WardenDashboard({
                         ID: {notif.complaintId}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        notif.type === 'REOPENED'
+                        notif.type === 'REOPENED' || notif.type === 'REOPENED_AFTER_VERIFY'
                           ? 'badge-alert'
                           : notif.type === 'REINSPECTION_COMPLETED'
                             ? 'badge-resolved'
                             : 'pill-accent border border-[#F48120]/30'
                       }`}>
-                        {notif.type === 'REOPENED'
-                          ? 'Still Not Resolved'
-                          : notif.type === 'REINSPECTION_STARTED'
-                            ? 'Re-Inspection Scheduled'
-                            : notif.type === 'REINSPECTION_COMPLETED'
-                              ? 'Re-Inspection Done'
-                              : 'Escalated to Warden'}
+                        {notif.type === 'REOPENED_AFTER_VERIFY'
+                          ? 'Reopened Case (Was Resolved)'
+                          : notif.type === 'REOPENED'
+                            ? 'Still Not Resolved'
+                            : notif.type === 'REINSPECTION_STARTED'
+                              ? 'Re-Inspection Scheduled'
+                              : notif.type === 'REINSPECTION_COMPLETED'
+                                ? 'Re-Inspection Done'
+                                : 'Escalated to Warden'}
                       </span>
                     </div>
                     <p className="font-semibold theme-text-primary leading-snug">
@@ -305,7 +317,18 @@ export default function WardenDashboard({
                 {/* Reopened / Still Not Resolved Notice */}
                 {isReopened && (
                   <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
-                    ✕ Still Not Resolved — Student Report: "{req.studentFeedback || 'Issue persists after technician visit.'}"
+                    {req.reopenedAfterVerify ? (
+                      <>
+                        <span className="block font-bold mb-0.5">
+                          ✕ Verified and Resolved previously, but reopened due to this problem:
+                        </span>
+                        <span>"{req.reopenReason || req.studentFeedback || 'Issue recurred after resolution.'}"</span>
+                      </>
+                    ) : (
+                      <span>
+                        ✕ Still Not Resolved — Student Report: "{req.studentFeedback || 'Issue persists after technician visit.'}"
+                      </span>
+                    )}
                   </div>
                 )}
 
@@ -366,7 +389,7 @@ export default function WardenDashboard({
                     className="py-2.5 px-4 rounded-xl pill-accent border border-[#F48120]/30 hover:border-[#F48120] text-[#F48120] flex items-center gap-1.5 shadow-2xs transition-colors"
                   >
                     <BellRing className="w-3.5 h-3.5" />
-                    <span>Nudge Maintenance</span>
+                    <span>{req.reopenedAfterVerify && isReopened ? 'Nudge & Re-Send Maintenance' : 'Nudge Maintenance'}</span>
                   </button>
 
                   <button
