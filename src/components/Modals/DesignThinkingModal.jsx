@@ -50,17 +50,17 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-modal-backdrop overflow-y-auto">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-4xl w-full my-auto overflow-hidden theme-text-primary flex flex-col max-h-[90vh] animate-modal-panel">
+      <div className="theme-card rounded-none] theme-border border shadow-2xl max-w-4xl w-full my-auto overflow-hidden theme-text-primary flex flex-col max-h-[90vh] animate-modal-panel">
         
         {/* Header */}
         <div className="p-5 sm:p-6 flex items-center justify-between flex-shrink-0 border-b theme-border">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl pill-accent flex items-center justify-center text-[#F48120] shadow-2xs">
+            <div className="w-11 h-11 rounded-none pill-accent flex items-center justify-center text-[#F48120] shadow-2xs">
               <Lightbulb className="w-5 h-5 text-[#F48120]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono pill-accent text-[#F48120] px-2.5 py-0.5 rounded-md uppercase font-bold border border-[#F48120]/30">
+                <span className="text-[10px] font-mono pill-accent text-[#F48120] px-2.5 py-0.5 rounded-none uppercase font-bold border border-[#F48120]/30">
                   INT335 Design Thinking
                 </span>
                 <span className="text-xs theme-text-secondary font-medium">Project P02</span>
@@ -73,7 +73,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="theme-text-secondary hover:theme-text-primary p-2 rounded-xl btn-outline-neutral transition-colors"
+            className="theme-text-secondary hover:theme-text-primary p-2 rounded-md btn-outline-neutral transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -83,7 +83,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs theme-text-secondary">
           
           {/* Executive Summary */}
-          <div className="pill-accent border border-[#F48120]/30 rounded-xl p-4">
+          <div className="pill-accent border border-[#F48120]/30 rounded-none p-4">
             <h4 className="text-xs font-bold uppercase text-[#F48120] tracking-wider mb-1 flex items-center gap-1.5">
               <Target className="w-4 h-4 text-[#F48120]" />
               <span>Project Objective &amp; The 4 Stakeholder Perspectives</span>
@@ -95,7 +95,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
 
           {/* Persona & Empathy Highlights */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="theme-subtle p-4 rounded-xl theme-border border">
+            <div className="theme-subtle p-4 rounded-none theme-border border">
               <h5 className="font-bold theme-text-primary mb-1 flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-[#F48120]" />
                 <span>Primary Student Persona: Aditya Gupta</span>
@@ -110,7 +110,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
               </ul>
             </div>
 
-            <div className="theme-subtle p-4 rounded-xl theme-border border">
+            <div className="theme-subtle p-4 rounded-none theme-border border">
               <h5 className="font-bold theme-text-primary mb-1 flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Executive Management Perspective (CP2.12)</span>
@@ -133,7 +133,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
               <span>Concept v1.0 (CP5 Baseline) vs Validated v2.0 (CP6/CP7 Redesign)</span>
             </h4>
 
-            <div className="theme-border border rounded-xl overflow-hidden shadow-2xs">
+            <div className="theme-border border rounded-none overflow-hidden shadow-2xs">
               <table className="w-full text-left border-collapse">
                 <thead className="theme-subtle text-[11px] font-bold uppercase theme-text-secondary border-b theme-border">
                   <tr>
@@ -170,9 +170,9 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Object.values(DESIGN_THINKING_ANNOTATIONS).map((fix) => (
-                <div key={fix.code} className="p-3 theme-subtle theme-border border rounded-xl shadow-2xs">
+                <div key={fix.code} className="p-3 theme-subtle theme-border border rounded-none shadow-2xs">
                   <div className="flex items-center gap-1.5 mb-1 font-mono font-bold text-[#F48120]">
-                    <span className="pill-accent text-[#F48120] px-1.5 py-0.5 rounded text-[10px] border border-[#F48120]/30">
+                    <span className="pill-accent text-[#F48120] px-1.5 py-0.5 rounded-none text-[10px] border border-[#F48120]/30">
                       {fix.code}
                     </span>
                     <span className="theme-text-primary font-sans text-xs">{fix.title}</span>
@@ -207,7 +207,7 @@ export default function DesignThinkingModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="btn-lpu-gradient px-4 py-1.5 text-white font-semibold rounded-lg shadow-2xs hover:opacity-95"
+            className="btn-lpu-gradient px-4 py-1.5 text-white font-semibold rounded-md shadow-2xs hover:opacity-95"
           >
             Close Overview
           </button>

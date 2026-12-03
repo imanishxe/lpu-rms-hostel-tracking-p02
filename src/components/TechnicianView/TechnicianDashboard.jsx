@@ -124,7 +124,7 @@ export default function TechnicianDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-none shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
@@ -133,13 +133,13 @@ export default function TechnicianDashboard({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
+        {/* Top App Bar (rounded-none] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-none] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBackToHome}
-              className="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-9 h-9 flex-shrink-0 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Return to Perspectives"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -158,7 +158,7 @@ export default function TechnicianDashboard({
             <button
               type="button"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="w-8 h-8 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-8 h-8 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Toggle Light/Dark"
             >
               {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
@@ -168,7 +168,7 @@ export default function TechnicianDashboard({
 
         {/* Live Service Manager Notification Banner (shown once per visit) */}
         {technicianNotifications.length > 0 && (
-          <div className="mb-6 rounded-[20px] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
+          <div className="mb-6 rounded-none] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[#F48120] font-bold text-xs">
                 <BellRing className="w-4 h-4 flex-shrink-0" />
@@ -186,7 +186,7 @@ export default function TechnicianDashboard({
             </div>
             <div className="space-y-2">
               {technicianNotifications.map((notif) => (
-                <div key={notif.id} className="theme-card rounded-xl p-3 text-xs flex items-start justify-between gap-2">
+                <div key={notif.id} className="theme-card rounded-none p-3 text-xs flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span className="font-mono font-bold text-[#F48120] text-[11px]">ID: {notif.complaintId}</span>
                     <p className="font-semibold theme-text-primary leading-snug">{notif.title}</p>
@@ -196,7 +196,7 @@ export default function TechnicianDashboard({
                     <button
                       type="button"
                       onClick={() => onDismissNotification(notif.id)}
-                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                      className="p-1 rounded-md theme-text-secondary hover:theme-text-primary flex-shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -207,8 +207,8 @@ export default function TechnicianDashboard({
           </div>
         )}
 
-        {/* 3-Tab Filter Bar (p-1.5 rounded-2xl mb-6) */}
-        <div className="theme-card rounded-2xl p-1.5 mb-6 flex items-center text-xs font-semibold">
+        {/* 3-Tab Filter Bar (p-1.5 rounded-none mb-6) */}
+        <div className="theme-card rounded-none p-1.5 mb-6 flex items-center text-xs font-semibold">
           {[
             { id: 'All', count: complaints.length },
             { id: 'Pending', count: complaints.filter(c => c.currentStageV2 !== 'Verified Resolved').length },
@@ -220,7 +220,7 @@ export default function TechnicianDashboard({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`flex-1 py-2 rounded-xl text-center transition-all ${
+                className={`flex-1 py-2 rounded-md text-center transition-all ${
                   isActive
                     ? 'btn-lpu-gradient shadow-xs'
                     : 'theme-text-secondary hover:text-[var(--text-primary)]'
@@ -245,7 +245,7 @@ export default function TechnicianDashboard({
               <div
                 key={`${filter}-${req.id}`}
                 style={{ '--stagger-index': index }}
-                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
+                className="theme-card animate-card-enter rounded-none] p-5 sm:p-6 transition-colors"
               >
                 {/* Header: Request ID + Location (mb-3) */}
                 <div className="flex items-center justify-between text-xs font-bold mb-3 gap-2">
@@ -275,7 +275,7 @@ export default function TechnicianDashboard({
                       {req.currentStageV2}
                     </strong>
                     {req.isEscalatedToWarden && (
-                      <span className="badge-alert px-2 py-0.5 rounded-full text-[10px] font-bold">
+                      <span className="badge-alert px-2 py-0.5 rounded-none text-[10px] font-bold">
                         Escalated to Warden
                       </span>
                     )}
@@ -284,7 +284,7 @@ export default function TechnicianDashboard({
 
                 {/* Reopened / Still Not Resolved Alert */}
                 {isReopened && (
-                  <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none badge-alert text-xs font-semibold my-3 leading-relaxed">
                     {req.reopenedAfterVerify
                       ? `✕ Verified & Resolved previously, but reopened by student: "${req.reopenReason || req.studentFeedback || 'Issue recurred.'}"`
                       : `✕ Student Reported Still Not Resolved: "${req.studentFeedback || 'Issue persists after repair.'}"`}
@@ -293,28 +293,28 @@ export default function TechnicianDashboard({
 
                 {/* Re-Inspection Scheduled Banner */}
                 {isReinspectionScheduled && (
-                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
                     📅 Re-Inspection Scheduled: {req.reinspectionScheduledFor || 'Today, 4:00 PM – 6:00 PM'} (Warden &amp; Student Notified)
                   </div>
                 )}
 
                 {/* Warden Nudge / Directive Sync */}
                 {req.wardenNudgedAt && (
-                  <div className="p-3 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-[11px] font-semibold text-[#F48120] my-3">
+                  <div className="p-3 rounded-none bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-[11px] font-semibold text-[#F48120] my-3">
                     🔔 Warden Priority Nudge received ({req.wardenNudgedAt})
                   </div>
                 )}
 
                 {req.wardenNote && (
-                  <div className="p-3.5 rounded-xl theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
                     <span className="font-bold text-[#F48120] block mb-0.5">Warden Directive:</span>
                     <span className="theme-text-primary">{req.wardenNote}</span>
                   </div>
                 )}
 
-                {/* Delay Notice if active (p-3.5 rounded-xl my-3) */}
+                {/* Delay Notice if active (p-3.5 rounded-none my-3) */}
                 {req.delayActive && (
-                  <div className="p-3.5 rounded-xl badge-delayed text-xs font-semibold my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none badge-delayed text-xs font-semibold my-3 leading-relaxed">
                     {req.delayReason}
                   </div>
                 )}
@@ -322,7 +322,7 @@ export default function TechnicianDashboard({
                 {/* Action Row: mt-4 pt-3.5 border-t */}
                 {isVerified ? (
                   <div className="mt-4 pt-3.5 border-t border-[var(--border-card)] flex items-center justify-between gap-2 text-xs">
-                    <span className="badge-resolved px-3 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 min-w-0 truncate">
+                    <span className="badge-resolved px-3 py-1.5 rounded-none font-semibold inline-flex items-center gap-1.5 min-w-0 truncate">
                       <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                       <span className="truncate">
                         ✓ Verified Resolved{req.studentFeedback ? ` · "${req.studentFeedback}"` : ''}
@@ -342,7 +342,7 @@ export default function TechnicianDashboard({
                       <button
                         type="button"
                         onClick={() => handleStartWork(req.id, isReopened)}
-                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-md text-center shadow-xs flex items-center justify-center gap-1.5"
                       >
                         {isReopened ? 'Start Re-Inspection' : 'Start Work'}
                       </button>
@@ -350,7 +350,7 @@ export default function TechnicianDashboard({
                       <button
                         type="button"
                         onClick={() => handleMarkDone(req.id)}
-                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-md text-center shadow-xs flex items-center justify-center gap-1.5"
                       >
                         Complete Re-Inspection
                       </button>
@@ -358,7 +358,7 @@ export default function TechnicianDashboard({
                       <button
                         type="button"
                         onClick={() => handleMarkDone(req.id)}
-                        className="py-2.5 px-4 rounded-xl pill-accent border border-[#F48120]/30 text-[#F48120] text-center flex items-center justify-center gap-1.5"
+                        className="py-2.5 px-4 rounded-md pill-accent border border-[#F48120]/30 text-[#F48120] text-center flex items-center justify-center gap-1.5"
                         title="Waiting for student confirmation in Room 207"
                       >
                         Awaiting Student Verify
@@ -367,7 +367,7 @@ export default function TechnicianDashboard({
                       <button
                         type="button"
                         onClick={() => handleMarkDone(req.id)}
-                        className="btn-lpu-gradient py-2.5 px-4 rounded-xl text-center shadow-xs flex items-center justify-center gap-1.5"
+                        className="btn-lpu-gradient py-2.5 px-4 rounded-md text-center shadow-xs flex items-center justify-center gap-1.5"
                       >
                         Mark Work Done
                       </button>
@@ -377,7 +377,7 @@ export default function TechnicianDashboard({
                     <button
                       type="button"
                       onClick={() => setOpenDelayDropdown(isDelayOpen ? null : req.id)}
-                      className="btn-outline-neutral py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5"
+                      className="btn-outline-neutral py-2.5 px-4 rounded-md flex items-center justify-center gap-1.5"
                     >
                       <span>Log Delay</span>
                       <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDelayOpen ? 'rotate-180' : ''}`} />
@@ -389,7 +389,7 @@ export default function TechnicianDashboard({
                 {/* Inline Delay Drawer (Smooth CSS Grid Accordion) */}
                 <div className="accordion-panel" data-open={isDelayOpen}>
                   <div className="accordion-inner">
-                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-3.5 text-xs">
+                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-none p-4 sm:p-5 space-y-3.5 text-xs">
                       <div>
                         <label className="block text-[11px] font-bold theme-text-secondary uppercase mb-1.5">
                           Select Delay Reason:
@@ -397,7 +397,7 @@ export default function TechnicianDashboard({
                         <select
                           value={selectedReason}
                           onChange={(e) => setSelectedReason(e.target.value)}
-                          className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                          className="w-full p-2.5 rounded-none border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
                         >
                           {delayReasons.map((r, i) => (
                             <option key={i} value={r}>{r}</option>
@@ -412,7 +412,7 @@ export default function TechnicianDashboard({
                         <select
                           value={selectedEta}
                           onChange={(e) => setSelectedEta(e.target.value)}
-                          className="w-full p-2.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                          className="w-full p-2.5 rounded-none border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
                         >
                           {etaOptions.map((e, i) => (
                             <option key={i} value={e}>{e}</option>
@@ -431,7 +431,7 @@ export default function TechnicianDashboard({
                         <button
                           type="button"
                           onClick={() => handleApplyDelay(req.id)}
-                          className="btn-lpu-gradient text-xs font-semibold px-4 py-2 rounded-xl shadow-xs"
+                          className="btn-lpu-gradient text-xs font-semibold px-4 py-2 rounded-md shadow-xs"
                         >
                           Confirm Delay
                         </button>

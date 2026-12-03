@@ -122,7 +122,7 @@ export default function WardenDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-none shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
@@ -131,13 +131,13 @@ export default function WardenDashboard({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
+        {/* Top App Bar (rounded-none] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-none] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBackToHome}
-              className="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-9 h-9 flex-shrink-0 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Return to Perspectives"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function WardenDashboard({
             <button
               type="button"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="w-8 h-8 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-8 h-8 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Toggle Light/Dark"
             >
               {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
@@ -166,7 +166,7 @@ export default function WardenDashboard({
 
         {/* Live Escalation & Still-Not-Resolved Notification Banner */}
         {wardenNotifications.length > 0 && (
-          <div className="mb-6 rounded-[20px] border border-rose-300 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 p-4 sm:p-5 space-y-3 animate-fade-in">
+          <div className="mb-6 rounded-none] border border-rose-300 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 p-4 sm:p-5 space-y-3 animate-fade-in">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-xs">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0" />
@@ -187,14 +187,14 @@ export default function WardenDashboard({
               {wardenNotifications.map((notif) => (
                 <div
                   key={notif.id}
-                  className="theme-card rounded-xl p-3.5 text-xs flex items-start justify-between gap-2.5"
+                  className="theme-card rounded-none p-3.5 text-xs flex items-start justify-between gap-2.5"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono font-bold text-[#F48120] text-[11px]">
                         ID: {notif.complaintId}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-none text-[10px] font-bold ${
                         notif.type === 'REOPENED' || notif.type === 'REOPENED_AFTER_VERIFY'
                           ? 'badge-alert'
                           : notif.type === 'REINSPECTION_COMPLETED'
@@ -230,7 +230,7 @@ export default function WardenDashboard({
                     <button
                       type="button"
                       onClick={() => onDismissNotification(notif.id)}
-                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                      className="p-1 rounded-md theme-text-secondary hover:theme-text-primary flex-shrink-0"
                       title="Dismiss alert"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -242,19 +242,19 @@ export default function WardenDashboard({
           </div>
         )}
 
-        {/* Top KPI Summary Strips (grid-cols-3 gap-3 sm:gap-4 mb-6, each p-3.5 sm:p-4 rounded-2xl text-center) */}
+        {/* Top KPI Summary Strips (grid-cols-3 gap-3 sm:gap-4 mb-6, each p-3.5 sm:p-4 rounded-none text-center) */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6 text-center">
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card border border-amber-300 dark:border-amber-900/60 shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card border border-amber-300 dark:border-amber-900/60 shadow-2xs">
             <span className="text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-400 block font-semibold mb-0.5 truncate">Delayed</span>
             <span className="text-lg sm:text-xl text-amber-900 dark:text-amber-300 font-mono font-bold">{totalDelayed}</span>
           </div>
 
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card border border-rose-300 dark:border-rose-900/60 shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card border border-rose-300 dark:border-rose-900/60 shadow-2xs">
             <span className="text-[10px] sm:text-[11px] text-rose-700 dark:text-rose-400 block font-semibold mb-0.5 truncate">Esc. / Reopened</span>
             <span className="text-lg sm:text-xl text-rose-900 dark:text-rose-300 font-mono font-bold">{totalReopenedOrEscalated}</span>
           </div>
 
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card shadow-2xs">
             <span className="text-[10px] sm:text-[11px] theme-text-secondary block font-semibold mb-0.5 truncate">All Active</span>
             <span className="text-lg sm:text-xl theme-text-primary font-mono font-bold">{totalActive}</span>
           </div>
@@ -271,7 +271,7 @@ export default function WardenDashboard({
               <div
                 key={req.id}
                 style={{ '--stagger-index': index }}
-                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
+                className="theme-card animate-card-enter rounded-none] p-5 sm:p-6 transition-colors"
               >
                 {/* Header: ID + Location (mb-3) */}
                 <div className="flex items-center justify-between text-xs font-bold mb-3 gap-2">
@@ -286,7 +286,7 @@ export default function WardenDashboard({
 
                 {/* Synced Status Pills */}
                 <div className="flex items-center flex-wrap gap-1.5 mb-2.5">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                  <span className={`px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold ${
                     isVerified
                       ? 'badge-resolved'
                       : isReopened
@@ -298,7 +298,7 @@ export default function WardenDashboard({
                     {req.currentStageV2}
                   </span>
                   {req.isEscalatedToWarden && (
-                    <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
+                    <span className="badge-alert px-2.5 py-0.5 rounded-none text-[10.5px] font-bold">
                       Escalated by Student
                     </span>
                   )}
@@ -316,7 +316,7 @@ export default function WardenDashboard({
 
                 {/* Reopened / Still Not Resolved Notice */}
                 {isReopened && (
-                  <div className="p-3.5 rounded-xl badge-alert text-xs font-semibold my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none badge-alert text-xs font-semibold my-3 leading-relaxed">
                     {req.reopenedAfterVerify ? (
                       <>
                         <span className="block font-bold mb-0.5">
@@ -334,19 +334,19 @@ export default function WardenDashboard({
 
                 {/* Re-Inspection Scheduled / Completed Notice */}
                 {(req.reinspectionActive || req.currentStageV2 === 'Re-Inspection Scheduled') && (
-                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs font-semibold text-[#F48120] my-3 leading-relaxed">
                     🔧 Service Manager going for re-inspection ({req.reinspectionScheduledFor || 'Today, 4:00 PM – 6:00 PM'}). Student notified.
                   </div>
                 )}
                 {req.reinspectionCompletedAt && req.currentStageV2 === 'Work Done' && (
-                  <div className="p-3.5 rounded-xl badge-resolved text-xs font-semibold my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none badge-resolved text-xs font-semibold my-3 leading-relaxed">
                     ✓ Re-inspection completed ({req.reinspectionCompletedAt}) — awaiting student confirmation.
                   </div>
                 )}
 
                 {/* Escalated to Warden Notice */}
                 {req.isEscalatedToWarden && (
-                  <div className="p-3.5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none bg-[var(--bg-accent-soft)] border border-[#F48120]/30 text-xs my-3 leading-relaxed">
                     <span className="font-bold text-[#F48120] block mb-0.5">
                       Student Escalation to Warden:
                     </span>
@@ -356,14 +356,14 @@ export default function WardenDashboard({
 
                 {/* Delay Notice if present */}
                 {req.delayActive && (
-                  <div className="p-3.5 rounded-xl badge-delayed text-xs font-semibold my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none badge-delayed text-xs font-semibold my-3 leading-relaxed">
                     {req.delayReason}
                   </div>
                 )}
 
                 {/* Attached Warden Directive */}
                 {req.wardenNote && (
-                  <div className="p-3.5 rounded-xl theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
+                  <div className="p-3.5 rounded-none theme-subtle border-l-4 border-l-[#F48120] text-xs my-3 leading-relaxed">
                     <span className="font-bold text-[#F48120] block mb-0.5">Warden Directive:</span>
                     <span className="theme-text-primary">{req.wardenNote}</span>
                   </div>
@@ -371,7 +371,7 @@ export default function WardenDashboard({
 
                 {/* Synced Student Rating & Feedback */}
                 {isVerified && req.studentRating && (
-                  <div className="p-3.5 rounded-xl badge-resolved text-xs my-3 flex items-center justify-between gap-2">
+                  <div className="p-3.5 rounded-none badge-resolved text-xs my-3 flex items-center justify-between gap-2">
                     <span className="font-semibold truncate">
                       ✓ Student Verified{req.studentFeedback ? `: "${req.studentFeedback}"` : ''}
                     </span>
@@ -386,7 +386,7 @@ export default function WardenDashboard({
                   <button
                     type="button"
                     onClick={() => handleNudge(req.id)}
-                    className="py-2.5 px-4 rounded-xl pill-accent border border-[#F48120]/30 hover:border-[#F48120] text-[#F48120] flex items-center gap-1.5 shadow-2xs transition-colors"
+                    className="py-2.5 px-4 rounded-md pill-accent border border-[#F48120]/30 hover:border-[#F48120] text-[#F48120] flex items-center gap-1.5 shadow-2xs transition-colors"
                   >
                     <BellRing className="w-3.5 h-3.5" />
                     <span>{req.reopenedAfterVerify && isReopened ? 'Nudge & Re-Send Maintenance' : 'Nudge Maintenance'}</span>
@@ -395,7 +395,7 @@ export default function WardenDashboard({
                   <button
                     type="button"
                     onClick={() => toggleDetails(req.id)}
-                    className="py-2.5 px-3.5 rounded-xl theme-text-secondary hover:theme-text-primary flex items-center gap-1.5 transition-colors"
+                    className="py-2.5 px-3.5 rounded-md theme-text-secondary hover:theme-text-primary flex items-center gap-1.5 transition-colors"
                   >
                     <span>Details &amp; History</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isDetailsOpen ? 'rotate-180' : ''}`} />
@@ -405,7 +405,7 @@ export default function WardenDashboard({
                 {/* Details & History Drawer (Smooth CSS Grid Accordion) */}
                 <div className="accordion-panel" data-open={isDetailsOpen}>
                   <div className="accordion-inner">
-                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+                    <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-none p-4 sm:p-5 space-y-4 text-xs">
                       
                       {/* Audit History */}
                       <div>
@@ -433,12 +433,12 @@ export default function WardenDashboard({
                             value={noteInputs[req.id] || ''}
                             onChange={(e) => setNoteInputs(prev => ({ ...prev, [req.id]: e.target.value }))}
                             placeholder="e.g. Authorized local purchase of cartridge if delayed past 5 PM..."
-                            className="flex-1 p-2.5 text-xs rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
+                            className="flex-1 p-2.5 text-xs rounded-none border border-[var(--border-card)] bg-[var(--bg-card)] theme-text-primary outline-none focus:border-[#F48120]"
                           />
                           <button
                             type="button"
                             onClick={() => handleAddNote(req.id)}
-                            className="btn-lpu-gradient px-4 py-2.5 text-white font-semibold text-xs rounded-xl shadow-2xs hover:opacity-95"
+                            className="btn-lpu-gradient px-4 py-2.5 text-white font-semibold text-xs rounded-md shadow-2xs hover:opacity-95"
                           >
                             Attach
                           </button>

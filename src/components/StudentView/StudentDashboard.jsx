@@ -98,7 +98,7 @@ export default function StudentDashboard({
     >
       {/* Live Student Notification Toast */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 z-50 bg-[#F48120] text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in max-w-[90vw]">
+        <div className="fixed top-4 left-1/2 z-50 bg-[#F48120] text-white text-xs font-semibold py-2 px-5 rounded-none shadow-lg flex items-center gap-2 animate-toast-in max-w-[90vw]">
           <BellRing className="w-4 h-4 flex-shrink-0" />
           <span className="truncate">{toastNotice}</span>
         </div>
@@ -107,15 +107,15 @@ export default function StudentDashboard({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* 1. Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
+        {/* 1. Top App Bar (rounded-none] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-none] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
           
           {/* Left: Back + Title */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBackToHome}
-              className="w-8 h-8 rounded-lg flex items-center justify-center btn-outline-neutral text-xs flex-shrink-0"
+              className="w-8 h-8 rounded-md flex items-center justify-center btn-outline-neutral text-xs flex-shrink-0"
               title="Return to Perspectives"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -134,7 +134,7 @@ export default function StudentDashboard({
           <div className="flex items-center gap-1.5 flex-shrink-0">
             
             {/* Version Toggle Pill */}
-            <div className="flex items-center bg-[var(--bg-subtle)] border border-[var(--border-card)] p-0.5 rounded-lg text-[10px] font-semibold">
+            <div className="flex items-center bg-[var(--bg-subtle)] border border-[var(--border-card)] p-0.5 rounded-none text-[10px] font-semibold">
               <button
                 type="button"
                 onClick={() => setCurrentVersion('v1')}
@@ -161,7 +161,7 @@ export default function StudentDashboard({
             <button
               type="button"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="w-7 h-7 rounded-lg flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-7 h-7 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Toggle Light/Dark"
             >
               {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
@@ -171,7 +171,7 @@ export default function StudentDashboard({
             <button
               type="button"
               onClick={onOpenSubmitModal}
-              className="btn-lpu-gradient text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1"
+              className="btn-lpu-gradient text-xs font-semibold px-2.5 py-1.5 rounded-md shadow-xs flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Log</span>
@@ -183,7 +183,7 @@ export default function StudentDashboard({
 
         {/* Live Re-Inspection & Resolution Notification Banner */}
         {studentNotifications.length > 0 && (
-          <div className="mb-6 rounded-[20px] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
+          <div className="mb-6 rounded-none] border border-[#F48120]/40 bg-[var(--bg-accent-soft)] p-4 sm:p-5 space-y-3 animate-fade-in">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[#F48120] font-bold text-xs">
                 <BellRing className="w-4 h-4 flex-shrink-0" />
@@ -204,14 +204,14 @@ export default function StudentDashboard({
               {studentNotifications.map((notif) => (
                 <div
                   key={notif.id}
-                  className="theme-card rounded-xl p-3.5 text-xs flex items-start justify-between gap-2.5"
+                  className="theme-card rounded-none p-3.5 text-xs flex items-start justify-between gap-2.5"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono font-bold text-[#F48120] text-[11px]">
                         ID: {notif.complaintId}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-none text-[10px] font-bold ${
                         notif.type === 'REINSPECTION_COMPLETED' || notif.type === 'WORK_DONE'
                           ? 'badge-resolved'
                           : 'pill-accent border border-[#F48120]/30'
@@ -234,7 +234,7 @@ export default function StudentDashboard({
                     <button
                       type="button"
                       onClick={() => onDismissNotification(notif.id)}
-                      className="p-1 rounded-lg theme-text-secondary hover:theme-text-primary flex-shrink-0"
+                      className="p-1 rounded-md theme-text-secondary hover:theme-text-primary flex-shrink-0"
                       title="Dismiss notification"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -246,8 +246,8 @@ export default function StudentDashboard({
           </div>
         )}
 
-        {/* 2. 3-Tab Segmented Filter Bar (p-1.5 rounded-2xl mb-6) */}
-        <div className="theme-card rounded-2xl p-1.5 mb-6 flex items-center text-xs font-semibold">
+        {/* 2. 3-Tab Segmented Filter Bar (p-1.5 rounded-none mb-6) */}
+        <div className="theme-card rounded-none p-1.5 mb-6 flex items-center text-xs font-semibold">
           {['All', 'Open', 'Close'].map((tab) => {
             const count = tab === 'All' ? complaints.length : (tab === 'Open' ? countOpen : countClose);
             const isActive = activeTab === tab;
@@ -257,7 +257,7 @@ export default function StudentDashboard({
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-2 rounded-xl text-center transition-all ${
+                className={`flex-1 py-2 rounded-md text-center transition-all ${
                   isActive
                     ? 'btn-lpu-gradient shadow-xs'
                     : 'theme-text-secondary hover:text-[var(--text-primary)]'
@@ -280,7 +280,7 @@ export default function StudentDashboard({
               <div
                 key={`${currentVersion}-${activeTab}-${req.id}`}
                 style={{ '--stagger-index': index }}
-                className="theme-card animate-card-enter rounded-[20px] p-5 sm:p-6 transition-colors"
+                className="theme-card animate-card-enter rounded-none] p-5 sm:p-6 transition-colors"
               >
                 
                 {/* ==========================================
@@ -298,8 +298,8 @@ export default function StudentDashboard({
                       {req.description}
                     </p>
 
-                    {/* Classic REMARKS box (p-4 sm:p-5 my-4 rounded-xl border-l-4) */}
-                    <div className="theme-subtle border-l-4 border-l-[var(--accent-primary)] p-4 sm:p-5 my-4 rounded-xl text-xs space-y-1">
+                    {/* Classic REMARKS box (p-4 sm:p-5 my-4 rounded-none border-l-4) */}
+                    <div className="theme-subtle border-l-4 border-l-[var(--accent-primary)] p-4 sm:p-5 my-4 rounded-none text-xs space-y-1">
                       <span className="text-[10.5px] font-bold text-[#F48120] uppercase tracking-wider block">
                         REMARKS :
                       </span>
@@ -326,7 +326,7 @@ export default function StudentDashboard({
                         <button
                           type="button"
                           onClick={() => handleRate(req.id, 5)}
-                          className="w-full btn-lpu-gradient text-xs font-semibold py-2.5 rounded-xl shadow-xs text-center"
+                          className="w-full btn-lpu-gradient text-xs font-semibold py-2.5 rounded-md shadow-xs text-center"
                         >
                           RATE US
                         </button>
@@ -353,28 +353,28 @@ export default function StudentDashboard({
                       {/* Status Pill */}
                       <div className="flex items-center gap-1.5 flex-wrap justify-end">
                         {req.isEscalatedToWarden && (
-                          <span className="badge-alert px-2 py-0.5 rounded-full text-[10px] font-bold">
+                          <span className="badge-alert px-2 py-0.5 rounded-none text-[10px] font-bold">
                             Escalated
                           </span>
                         )}
                         {req.delayActive ? (
-                          <span className="badge-delayed px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                          <span className="badge-delayed px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold text-right truncate">
                             Delayed · Part Needed
                           </span>
                         ) : isVerifiedResolved ? (
-                          <span className="badge-resolved px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                          <span className="badge-resolved px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold text-right truncate">
                             ✓ Verified Resolved
                           </span>
                         ) : req.currentStageV2?.includes('Reopened') ? (
-                          <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                          <span className="badge-alert px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold text-right truncate">
                             Reopened · Priority
                           </span>
                         ) : isWorkDone ? (
-                          <span className="badge-alert px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-right truncate">
+                          <span className="badge-alert px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold text-right truncate">
                             Action Needed: Verify Repair
                           </span>
                         ) : (
-                          <span className="pill-accent px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border border-[#F48120]/30 text-right truncate">
+                          <span className="pill-accent px-2.5 py-0.5 rounded-none text-[10.5px] font-semibold border border-[#F48120]/30 text-right truncate">
                             {req.currentStageV2}
                           </span>
                         )}
@@ -386,8 +386,8 @@ export default function StudentDashboard({
                       {req.title}
                     </h3>
 
-                    {/* 3. 4-Step Progress Bar (my-4 py-3.5 px-3 rounded-xl bg-[var(--bg-subtle)]) */}
-                    <div className="my-4 py-3.5 px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-card)]">
+                    {/* 3. 4-Step Progress Bar (my-4 py-3.5 px-3 rounded-none bg-[var(--bg-subtle)]) */}
+                    <div className="my-4 py-3.5 px-3 rounded-none bg-[var(--bg-subtle)] border border-[var(--border-card)]">
                       <div className="grid grid-cols-4 items-center text-center select-none">
                         {[
                           { label: 'Submitted', done: true, active: req.currentStageV2 === 'Submitted' },
@@ -402,7 +402,7 @@ export default function StudentDashboard({
                             <div key={i} className="flex flex-col items-center">
                               <div className="flex items-center w-full">
                                 <span className={`h-0.5 w-full transition-colors duration-500 ${i === 0 ? 'invisible' : (leftDone ? 'bg-[#F48120]' : 'bg-[var(--border-card)]')}`} />
-                                <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 border-2 transition-all duration-300 ${
+                                <span className={`w-2.5 h-2.5 rounded-none flex-shrink-0 border-2 transition-all duration-300 ${
                                   node.done 
                                     ? (req.delayActive && i === 2
                                         ? `bg-amber-500 border-amber-500 ${node.active ? 'animate-pulse-ring-amber' : ''}`
@@ -420,8 +420,8 @@ export default function StudentDashboard({
                       </div>
                     </div>
 
-                    {/* 4. REMARKS & STATUS Box (my-4 p-4 sm:p-5 rounded-xl border-l-4, space-y-2) */}
-                    <div className="theme-subtle border-l-4 border-l-[var(--accent-primary)] p-4 sm:p-5 my-4 rounded-xl text-xs space-y-2">
+                    {/* 4. REMARKS & STATUS Box (my-4 p-4 sm:p-5 rounded-none border-l-4, space-y-2) */}
+                    <div className="theme-subtle border-l-4 border-l-[var(--accent-primary)] p-4 sm:p-5 my-4 rounded-none text-xs space-y-2">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="theme-text-secondary">Assigned:</span>
                         <strong className="theme-text-primary font-semibold">{req.assignedUnit}</strong>
@@ -466,9 +466,9 @@ export default function StudentDashboard({
                       )}
                     </div>
 
-                    {/* 5. Two-Way Resolution Gate (my-4 p-4 sm:p-5 rounded-xl on Work Done tickets) */}
+                    {/* 5. Two-Way Resolution Gate (my-4 p-4 sm:p-5 rounded-none on Work Done tickets) */}
                     {isWorkDone && !isVerifiedResolved && (
-                      <div className="my-4 p-4 sm:p-5 rounded-xl bg-[var(--bg-accent-soft)] border border-[#F48120]/30">
+                      <div className="my-4 p-4 sm:p-5 rounded-none bg-[var(--bg-accent-soft)] border border-[#F48120]/30">
                         <p className="text-xs font-bold theme-text-primary mb-3">
                           {req.reinspectionCompletedAt
                             ? 'Re-inspection is done! Is this problem solved in your room now?'
@@ -478,7 +478,7 @@ export default function StudentDashboard({
                           <button
                             type="button"
                             onClick={() => onConfirmResolved(req.id)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-md flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
                           >
                             <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                             <span>✓ Confirm Resolved</span>
@@ -487,7 +487,7 @@ export default function StudentDashboard({
                           <button
                             type="button"
                             onClick={() => onReopenComplaint(req.id, "Regulator still sparks when turned.")}
-                            className="btn-outline-neutral border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                            className="btn-outline-neutral border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold py-2.5 px-4 rounded-md flex items-center justify-center gap-1.5 transition-colors"
                           >
                             <XCircle className="w-4 h-4 flex-shrink-0" />
                             <span>✕ Still Not Resolved</span>
@@ -498,7 +498,7 @@ export default function StudentDashboard({
 
                     {/* Star Rating on Verified Resolved */}
                     {isVerifiedResolved && (
-                      <div className="my-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-2 text-xs">
+                      <div className="my-4 p-3.5 rounded-none bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-2 text-xs">
                         <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5 min-w-0 truncate">
                           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                           <span className="truncate">Physically Verified · {req.location}</span>
@@ -552,7 +552,7 @@ export default function StudentDashboard({
                     {/* Expanded Drawer (Smooth CSS Grid Accordion) */}
                     <div className="accordion-panel" data-open={isDetailsOpen}>
                       <div className="accordion-inner">
-                        <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-xl p-4 sm:p-5 space-y-4 text-xs">
+                        <div className="mt-4 pt-4 border-t border-[var(--border-card)] theme-subtle rounded-none p-4 sm:p-5 space-y-4 text-xs">
                           
                           {/* Description */}
                           <div>
@@ -581,7 +581,7 @@ export default function StudentDashboard({
 
                           {/* Action Box: Reopen Case (only when Verified Resolved) OR Escalate to Warden (when open) */}
                           {isVerifiedResolved ? (
-                            <div className="p-3.5 rounded-xl theme-card space-y-3">
+                            <div className="p-3.5 rounded-none theme-card space-y-3">
                               <div className="flex items-center justify-between gap-3">
                                 <div>
                                   <span className="font-bold theme-text-primary block text-xs">
@@ -602,7 +602,7 @@ export default function StudentDashboard({
                                         [req.id]: prev[req.id] || 'Issue recurred after confirmation and still needs repair.'
                                       }));
                                     }}
-                                    className="btn-outline-neutral border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-3 py-1.5 rounded-lg flex-shrink-0"
+                                    className="btn-outline-neutral border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-3 py-1.5 rounded-md flex-shrink-0"
                                   >
                                     Reopen Case
                                   </button>
@@ -619,7 +619,7 @@ export default function StudentDashboard({
                                     value={reopenDrafts[req.id] || ''}
                                     onChange={(e) => setReopenDrafts(prev => ({ ...prev, [req.id]: e.target.value }))}
                                     placeholder="e.g. Regulator started sparking again after repair..."
-                                    className="w-full p-2.5 text-xs rounded-xl border border-[var(--border-card)] bg-[var(--bg-subtle)] theme-text-primary outline-none focus:border-[#F48120]"
+                                    className="w-full p-2.5 text-xs rounded-none border border-[var(--border-card)] bg-[var(--bg-subtle)] theme-text-primary outline-none focus:border-[#F48120]"
                                   />
                                   <div className="flex items-center justify-end gap-2">
                                     <button
@@ -636,7 +636,7 @@ export default function StudentDashboard({
                                         onReopenComplaint(req.id, reason, { fromVerified: true });
                                         setReopenOpenId(null);
                                       }}
-                                      className="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-lg shadow-2xs"
+                                      className="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-md shadow-2xs"
                                     >
                                       Confirm Reopen Case
                                     </button>
@@ -645,7 +645,7 @@ export default function StudentDashboard({
                               )}
                             </div>
                           ) : (
-                            <div className="p-3.5 rounded-xl theme-card flex items-center justify-between gap-3">
+                            <div className="p-3.5 rounded-none theme-card flex items-center justify-between gap-3">
                               <div>
                                 <span className="font-bold theme-text-primary block text-xs">
                                   Need Warden Intervention?
@@ -656,14 +656,14 @@ export default function StudentDashboard({
                               </div>
 
                               {req.isEscalatedToWarden ? (
-                                <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-lg">
+                                <span className="text-[11px] font-semibold pill-accent text-[#F48120] border border-[#F48120]/30 px-3 py-1 rounded-none">
                                   ✓ Escalated to Warden
                                 </span>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => onOpenEscalateModal(req.id)}
-                                  className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs hover:opacity-95"
+                                  className="btn-lpu-gradient text-xs font-semibold px-3 py-1.5 rounded-md shadow-2xs hover:opacity-95"
                                 >
                                   Escalate to Warden
                                 </button>

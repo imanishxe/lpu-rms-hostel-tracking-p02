@@ -10,7 +10,7 @@ export default function Footer({ onOpenDesignModal }) {
           
           {/* Institutional Badge & Disclaimer */}
           <div className="flex flex-col sm:flex-row items-center gap-2.5 text-center sm:text-left">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full pill-accent border border-[#F48120]/30 text-[#F48120] font-semibold text-[11px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none pill-accent border border-[#F48120]/30 text-[#F48120] font-semibold text-[11px]">
               <ShieldCheck className="w-3.5 h-3.5" />
               Interactive Demonstration Prototype · Project P02 (INT335 Design Thinking)
             </span>

@@ -38,12 +38,12 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-modal-backdrop">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
+      <div className="theme-card rounded-none] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
         
         {/* Header */}
         <div className="p-5 sm:p-6 flex items-center justify-between border-b theme-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600">
+            <div className="w-10 h-10 rounded-none bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
@@ -58,7 +58,7 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
           <button
             type="button"
             onClick={onClose}
-            className="theme-text-secondary hover:theme-text-primary p-2 rounded-xl btn-outline-neutral transition-colors"
+            className="theme-text-secondary hover:theme-text-primary p-2 rounded-md btn-outline-neutral transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -67,7 +67,7 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-xs">
           
-          <div className="theme-subtle p-4 rounded-xl theme-border border text-center">
+          <div className="theme-subtle p-4 rounded-none theme-border border text-center">
             <span className="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block">
               Ticket: {complaint.id} · {complaint.location}
             </span>
@@ -126,7 +126,7 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
                     key={i}
                     type="button"
                     onClick={() => toggleTag(tag)}
-                    className={`px-3 py-2 rounded-xl text-[11px] font-semibold border transition-all ${
+                    className={`px-3 py-2 rounded-md text-[11px] font-semibold border transition-all ${
                       isSelected
                         ? 'pill-accent border-[#F48120] text-[#F48120]'
                         : 'theme-subtle theme-border theme-text-secondary hover:theme-text-primary'
@@ -149,7 +149,7 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
               onChange={(e) => setComment(e.target.value)}
               placeholder="Share what went well or what could be improved..."
               rows={2}
-              className="w-full p-3 rounded-xl theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
+              className="w-full p-3 rounded-none theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
             />
           </div>
 
@@ -163,7 +163,7 @@ export default function FeedbackModal({ isOpen, onClose, complaint, onSubmitFeed
             </button>
             <button
               type="submit"
-              className="btn-lpu-gradient px-5 py-2.5 text-white font-semibold text-xs rounded-xl shadow-xs flex items-center gap-1.5 hover:opacity-95"
+              className="btn-lpu-gradient px-5 py-2.5 text-white font-semibold text-xs rounded-md shadow-xs flex items-center gap-1.5 hover:opacity-95"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Submit Feedback</span>

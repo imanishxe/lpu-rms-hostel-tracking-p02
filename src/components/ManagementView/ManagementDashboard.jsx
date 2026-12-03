@@ -67,7 +67,7 @@ export default function ManagementDashboard({
     >
       {/* Toast Alert */}
       {toastNotice && (
-        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-none shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastNotice}</span>
         </div>
@@ -76,13 +76,13 @@ export default function ManagementDashboard({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* Top App Bar (rounded-[20px] p-5 sm:p-6 mb-6) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
+        {/* Top App Bar (rounded-none] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-none] p-5 sm:p-6 mb-6 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBackToHome}
-              className="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-9 h-9 flex-shrink-0 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Return to Perspectives"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -101,7 +101,7 @@ export default function ManagementDashboard({
             <button
               type="button"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="w-8 h-8 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+              className="w-8 h-8 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
               title="Toggle Light/Dark"
             >
               {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
@@ -111,19 +111,19 @@ export default function ManagementDashboard({
 
         {/* Top KPI Summary Strips (100% computed from live demo data) */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4 text-center">
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card shadow-2xs">
             <span className="text-[10px] sm:text-[11px] theme-text-secondary block font-semibold mb-0.5 truncate">Verified Rate</span>
             <span className="text-lg sm:text-xl text-emerald-600 dark:text-emerald-400 font-mono font-bold">{liveResolutionRate}%</span>
             <span className="text-[10px] theme-text-secondary block mt-0.5">{liveResolvedCount}/{totalComplaints} closed</span>
           </div>
 
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card shadow-2xs">
             <span className="text-[10px] sm:text-[11px] theme-text-secondary block font-semibold mb-0.5 truncate">Open / Delay</span>
             <span className="text-lg sm:text-xl theme-text-primary font-mono font-bold">{liveOpenCount}</span>
             <span className="text-[10px] text-amber-700 dark:text-amber-400 block mt-0.5">{liveDelayedCount} delayed · {liveEscalatedOrReopened} esc</span>
           </div>
 
-          <div className="p-3.5 sm:p-4 rounded-2xl theme-card border border-amber-300 dark:border-amber-900/60 shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-none theme-card border border-amber-300 dark:border-amber-900/60 shadow-2xs">
             <span className="text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-400 block font-semibold mb-0.5 truncate">Avg Rating</span>
             <span className="text-lg sm:text-xl text-amber-800 dark:text-amber-300 font-mono font-bold">
               {liveAvgSatisfaction ? `${liveAvgSatisfaction}/5` : '—'}
@@ -134,7 +134,7 @@ export default function ManagementDashboard({
 
         {/* Live Synced Alerts Banner when any ticket is Escalated or Reopened */}
         {liveEscalatedOrReopened > 0 && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900/70 text-xs animate-fade-in">
+          <div className="mb-6 p-4 rounded-none bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900/70 text-xs animate-fade-in">
             <span className="font-bold text-rose-700 dark:text-rose-300 block mb-1">
               Live Sync: {liveEscalatedOrReopened} Escalated / Reopened Request(s)
             </span>
@@ -146,7 +146,7 @@ export default function ManagementDashboard({
                     <span className="truncate font-medium">
                       <strong className="font-mono text-[#F48120]">{c.id}</strong> · {c.title}
                     </span>
-                    <span className="badge-alert px-2 py-0.5 rounded-full text-[10px] font-semibold flex-shrink-0">
+                    <span className="badge-alert px-2 py-0.5 rounded-none text-[10px] font-semibold flex-shrink-0">
                       {c.currentStageV2?.includes('Reopened') ? 'Not Resolved' : 'Escalated'}
                     </span>
                   </div>
@@ -202,7 +202,7 @@ export default function ManagementDashboard({
               <div
                 key={block.id}
                 style={{ '--stagger-index': index }}
-                className="rounded-[20px] theme-card theme-card-interactive animate-card-enter shadow-xs overflow-hidden"
+                className="rounded-none] theme-card theme-card-interactive animate-card-enter shadow-xs overflow-hidden"
               >
                 {/* Horizontal Card Row (p-4 sm:p-5 flex items-center justify-between gap-3) */}
                 <div 
@@ -210,7 +210,7 @@ export default function ManagementDashboard({
                   className="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl pill-accent flex items-center justify-center text-[#F48120] flex-shrink-0">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none pill-accent flex items-center justify-center text-[#F48120] flex-shrink-0">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -233,7 +233,7 @@ export default function ManagementDashboard({
                       e.stopPropagation();
                       toggleBlock(block.id);
                     }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0 rounded-xl flex items-center justify-center border text-xs transition-transform ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0 rounded-md flex items-center justify-center border text-xs transition-transform ${
                       isOpen ? 'bg-[#F48120] text-white border-[#F48120]' : 'theme-border theme-text-secondary btn-outline-neutral'
                     }`}
                   >
@@ -244,17 +244,17 @@ export default function ManagementDashboard({
                 {/* Dropdown Breakdown Drawer (Smooth CSS Grid Accordion) */}
                 <div className="accordion-panel" data-open={isOpen}>
                   <div className="accordion-inner">
-                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-b-[20px] space-y-3.5 text-xs">
+                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-none-[20px] space-y-3.5 text-xs">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
-                        <div className="p-3 rounded-xl theme-card theme-border border">
+                        <div className="p-3 rounded-none theme-card theme-border border">
                           <span className="font-bold text-[#F48120] block mb-0.5">Plumbing:</span>
                           <span className="theme-text-secondary leading-snug">{dynamicPlumbing}</span>
                         </div>
-                        <div className="p-3 rounded-xl theme-card theme-border border">
+                        <div className="p-3 rounded-none theme-card theme-border border">
                           <span className="font-bold text-sky-600 dark:text-sky-400 block mb-0.5">Electrical:</span>
                           <span className="theme-text-secondary leading-snug">{dynamicElectrical}</span>
                         </div>
-                        <div className="p-3 rounded-xl theme-card theme-border border">
+                        <div className="p-3 rounded-none theme-card theme-border border">
                           <span className="font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Carpentry:</span>
                           <span className="theme-text-secondary leading-snug">{dynamicCarpentry}</span>
                         </div>
@@ -271,7 +271,7 @@ export default function ManagementDashboard({
                         <button
                           type="button"
                           onClick={() => handleApprove(block.id, block.block)}
-                          className={`text-xs font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs ${
+                          className={`text-xs font-semibold px-4 py-2.5 rounded-md transition-all flex items-center gap-1.5 shadow-2xs ${
                             isApproved 
                               ? 'bg-emerald-600 text-white cursor-default' 
                               : 'btn-lpu-gradient text-white hover:opacity-95'

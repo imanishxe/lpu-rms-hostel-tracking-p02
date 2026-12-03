@@ -43,7 +43,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-modal-backdrop">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
+      <div className="theme-card rounded-none] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
         
         {/* Real LPU RMS Top Header Bar */}
         <div className="p-5 sm:p-6 border-b theme-border flex items-center justify-between gap-3">
@@ -67,7 +67,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
           <button
             type="button"
             onClick={onClose}
-            className="theme-text-secondary hover:theme-text-primary p-2 rounded-xl btn-outline-neutral transition-colors"
+            className="theme-text-secondary hover:theme-text-primary p-2 rounded-md btn-outline-neutral transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -106,7 +106,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+              className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -123,7 +123,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
               <select
                 value={block}
                 onChange={(e) => setBlock(e.target.value)}
-                className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+                className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
               >
                 <option value="Hostel B">Hostel B</option>
                 <option value="Hostel A">Hostel A</option>
@@ -140,7 +140,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
                 type="text"
                 value={roomNo}
                 onChange={(e) => setRoomNo(e.target.value)}
-                className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+                className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
                 required
               />
             </div>
@@ -154,7 +154,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
             <select
               value={timeSlot}
               onChange={(e) => setTimeSlot(e.target.value)}
-              className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+              className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
             >
               <option value="9 AM - 12 PM">9:00 AM - 12:00 PM (Morning Slot)</option>
               <option value="2 PM - 5 PM">2:00 PM - 5:00 PM (Afternoon Slot)</option>
@@ -172,7 +172,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Geyser water not heating / Door latch broken..."
-              className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+              className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
               required
             />
           </div>
@@ -187,7 +187,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide exact room location details and symptoms..."
               rows={3}
-              className="w-full p-2.5 rounded-xl theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
+              className="w-full p-2.5 rounded-none theme-border border theme-card theme-text-primary outline-none focus:border-[#F48120]"
               required
             />
           </div>
@@ -203,7 +203,7 @@ export default function SubmitComplaintModal({ isOpen, onClose, onSubmitComplain
             </button>
             <button
               type="submit"
-              className="btn-lpu-gradient text-xs font-semibold px-5 py-2.5 rounded-xl shadow-xs flex items-center gap-1.5 hover:opacity-95"
+              className="btn-lpu-gradient text-xs font-semibold px-5 py-2.5 rounded-md shadow-xs flex items-center gap-1.5 hover:opacity-95"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Submit Request</span>

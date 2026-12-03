@@ -27,12 +27,12 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-modal-backdrop">
-      <div className="theme-card rounded-[20px] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
+      <div className="theme-card rounded-none] theme-border border shadow-2xl max-w-lg w-full overflow-hidden theme-text-primary animate-modal-panel">
         
         {/* Header */}
         <div className="p-5 sm:p-6 flex items-center justify-between border-b theme-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl pill-accent flex items-center justify-center text-[#F48120]">
+            <div className="w-10 h-10 rounded-none pill-accent flex items-center justify-center text-[#F48120]">
               <Landmark className="w-5 h-5" />
             </div>
             <div>
@@ -47,7 +47,7 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
           <button
             type="button"
             onClick={onClose}
-            className="theme-text-secondary hover:theme-text-primary p-2 rounded-xl btn-outline-neutral transition-colors"
+            className="theme-text-secondary hover:theme-text-primary p-2 rounded-md btn-outline-neutral transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -56,7 +56,7 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-xs">
           
-          <div className="theme-subtle p-4 rounded-xl theme-border border">
+          <div className="theme-subtle p-4 rounded-none theme-border border">
             <span className="font-mono text-[11px] font-bold text-[#F48120] block">
               Ticket: {complaint.id} · {complaint.location}
             </span>
@@ -75,7 +75,7 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
             <select
               value={escalationReason}
               onChange={(e) => setEscalationReason(e.target.value)}
-              className="w-full p-2.5 rounded-xl theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
+              className="w-full p-2.5 rounded-none theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
             >
               {presetReasons.map((r, i) => (
                 <option key={i} value={r}>{r}</option>
@@ -92,11 +92,11 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Explain how this issue is affecting your study routine or safety..."
               rows={3}
-              className="w-full p-2.5 rounded-xl theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
+              className="w-full p-2.5 rounded-none theme-border border theme-text-primary theme-card focus:border-[#F48120] outline-none"
             />
           </div>
 
-          <div className="theme-subtle p-3.5 rounded-xl theme-border border theme-text-secondary text-[11px] leading-relaxed">
+          <div className="theme-subtle p-3.5 rounded-none theme-border border theme-text-secondary text-[11px] leading-relaxed">
             <strong className="theme-text-primary">Policy RES-03 SLA Governance:</strong> Escalating routes directly to the Warden's Exception Queue and issues an automated supervisory alert to the maintenance unit.
           </div>
 
@@ -110,7 +110,7 @@ export default function EscalateModal({ isOpen, onClose, complaint, onEscalateSu
             </button>
             <button
               type="submit"
-              className="btn-lpu-gradient px-5 py-2.5 text-white font-semibold text-xs rounded-xl shadow-xs flex items-center gap-2 hover:opacity-95"
+              className="btn-lpu-gradient px-5 py-2.5 text-white font-semibold text-xs rounded-md shadow-xs flex items-center gap-2 hover:opacity-95"
             >
               <AlertTriangle className="w-3.5 h-3.5 text-white" />
               <span>Submit Formal Escalation</span>

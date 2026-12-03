@@ -98,7 +98,7 @@ export default function HomeGateway({
     >
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-full shadow-lg flex items-center gap-2 animate-toast-in">
+        <div className="fixed top-4 left-1/2 z-50 bg-emerald-600 text-white text-xs font-semibold py-2 px-5 rounded-none shadow-lg flex items-center gap-2 animate-toast-in">
           <CheckCircle2 className="w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
@@ -107,8 +107,8 @@ export default function HomeGateway({
       {/* Centered Mobile-First Container (max-w-[500px] mx-auto px-5 py-6 sm:px-6 sm:py-8) */}
       <div className="max-w-[500px] w-full mx-auto my-auto px-5 py-6 sm:px-6 sm:py-8 animate-page-enter">
         
-        {/* 1. Top Brand Card (rounded-[20px] p-5 sm:p-6 mb-6) */}
-        <div className="theme-card rounded-[20px] p-5 sm:p-6 mb-6 space-y-4">
+        {/* 1. Top Brand Card (rounded-none] p-5 sm:p-6 mb-6) */}
+        <div className="theme-card rounded-none] p-5 sm:p-6 mb-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="lpu-logo-frame">
               <img
@@ -117,7 +117,7 @@ export default function HomeGateway({
                 className="h-11 sm:h-12 w-auto object-contain"
               />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full pill-accent border border-[#F48120]/25 flex-shrink-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none pill-accent border border-[#F48120]/25 flex-shrink-0">
               P02 · RMS
             </span>
           </div>
@@ -135,11 +135,11 @@ export default function HomeGateway({
         <div className="grid grid-cols-2 gap-3 mb-6 text-xs">
           
           {/* Switch 1: Light | Dark */}
-          <div className="theme-card p-1 rounded-2xl flex items-center">
+          <div className="theme-card p-1 rounded-none flex items-center">
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={`flex-1 py-2 px-2.5 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-all text-xs ${
+              className={`flex-1 py-2 px-2.5 rounded-md font-semibold flex items-center justify-center gap-1.5 transition-all text-xs ${
                 theme === 'light'
                   ? 'bg-[#F48120] text-white shadow-xs'
                   : 'theme-text-secondary hover:text-[#F48120]'
@@ -151,7 +151,7 @@ export default function HomeGateway({
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={`flex-1 py-2 px-2.5 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-all text-xs ${
+              className={`flex-1 py-2 px-2.5 rounded-md font-semibold flex items-center justify-center gap-1.5 transition-all text-xs ${
                 theme === 'dark'
                   ? 'bg-[#F48120] text-white shadow-xs'
                   : 'theme-text-secondary hover:text-[#F48120]'
@@ -163,11 +163,11 @@ export default function HomeGateway({
           </div>
 
           {/* Switch 2: v1.0 Current | v2.0 Improved */}
-          <div className="theme-card p-1 rounded-2xl flex items-center">
+          <div className="theme-card p-1 rounded-none flex items-center">
             <button
               type="button"
               onClick={() => setCurrentVersion('v1')}
-              className={`flex-1 py-2 px-2 rounded-xl font-semibold text-center transition-all text-[11px] sm:text-xs ${
+              className={`flex-1 py-2 px-2 rounded-md font-semibold text-center transition-all text-[11px] sm:text-xs ${
                 currentVersion === 'v1'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'theme-text-secondary hover:text-[#F48120]'
@@ -178,7 +178,7 @@ export default function HomeGateway({
             <button
               type="button"
               onClick={() => setCurrentVersion('v2')}
-              className={`flex-1 py-2 px-2 rounded-xl font-semibold text-center transition-all text-[11px] sm:text-xs ${
+              className={`flex-1 py-2 px-2 rounded-md font-semibold text-center transition-all text-[11px] sm:text-xs ${
                 currentVersion === 'v2'
                   ? 'btn-lpu-gradient shadow-xs'
                   : 'theme-text-secondary hover:text-[#F48120]'
@@ -210,7 +210,7 @@ export default function HomeGateway({
               <div
                 key={role.id}
                 style={{ '--stagger-index': index }}
-                className="theme-card theme-card-interactive animate-card-enter rounded-[20px] overflow-hidden"
+                className="theme-card theme-card-interactive animate-card-enter rounded-none] overflow-hidden"
               >
                 {/* Collapsed row (p-4 sm:p-5 with gap-3, vertically aligned items-center) */}
                 <div 
@@ -219,7 +219,7 @@ export default function HomeGateway({
                 >
                   {/* Left: Soft Orange Icon Circle + Role Name Only */}
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-accent-soft)] flex items-center justify-center flex-shrink-0 text-[#F48120] transition-transform duration-200 group-hover:scale-105">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-[var(--bg-accent-soft)] flex items-center justify-center flex-shrink-0 text-[#F48120] transition-transform duration-200 group-hover:scale-105">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex items-center gap-2">
@@ -227,17 +227,17 @@ export default function HomeGateway({
                         {role.title}
                       </h3>
                       {role.id === 'warden' && wardenAlertCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                        <span className="px-2 py-0.5 rounded-none bg-rose-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
                           {wardenAlertCount} Alert{wardenAlertCount > 1 ? 's' : ''}
                         </span>
                       )}
                       {role.id === 'technician' && technicianAlertCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                        <span className="px-2 py-0.5 rounded-none bg-amber-600 text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
                           {technicianAlertCount} Alert{technicianAlertCount > 1 ? 's' : ''}
                         </span>
                       )}
                       {role.id === 'student' && studentAlertCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#F48120] text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
+                        <span className="px-2 py-0.5 rounded-none bg-[#F48120] text-white text-[10px] font-bold flex-shrink-0 animate-pulse">
                           {studentAlertCount} Update{studentAlertCount > 1 ? 's' : ''}
                         </span>
                       )}
@@ -247,12 +247,12 @@ export default function HomeGateway({
                   {/* Right: Dropdown Arrow Button ▾ + Enter Button (gap-2, items-center) */}
                   <div className="flex items-center gap-2 flex-shrink-0">
                     
-                    {/* Interactive Dropdown Button ▾ (w-9 h-9 rounded-xl) */}
+                    {/* Interactive Dropdown Button ▾ (w-9 h-9 rounded-none) */}
                     <button
                       type="button"
                       aria-label={`Toggle ${role.title} details`}
                       onClick={(e) => toggleDropdown(role.id, e)}
-                      className="w-9 h-9 rounded-xl flex items-center justify-center btn-outline-neutral text-xs"
+                      className="w-9 h-9 rounded-md flex items-center justify-center btn-outline-neutral text-xs"
                       title="Show role details & capabilities"
                     >
                       <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : ''}`} />
@@ -265,7 +265,7 @@ export default function HomeGateway({
                         e.stopPropagation();
                         onSelectRole(role.id);
                       }}
-                      className="px-3.5 py-2 rounded-xl btn-lpu-gradient text-xs font-semibold shadow-xs flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-md btn-lpu-gradient text-xs font-semibold shadow-xs flex items-center gap-1.5"
                     >
                       <span>Enter</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -277,7 +277,7 @@ export default function HomeGateway({
                 {/* Dropdown Drawer (Smooth CSS Grid Accordion) */}
                 <div className="accordion-panel" data-open={isOpen}>
                   <div className="accordion-inner">
-                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-b-[20px] text-xs space-y-2.5">
+                    <div className="p-4 sm:p-5 border-t border-[var(--border-card)] theme-subtle rounded-none-[20px] text-xs space-y-2.5">
                       <div className="font-semibold text-[#F48120] text-xs">
                         Persona: {role.persona}
                       </div>
